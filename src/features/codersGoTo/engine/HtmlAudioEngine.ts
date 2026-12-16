@@ -9,7 +9,7 @@ export class HtmlAudioEngine implements PlayerEngine {
 
   constructor() {
     this.audio = new Audio();
-    this.audio.preload = 'metadata';
+    this.audio.preload = 'none';
     this.audio.crossOrigin = 'anonymous';
     // Enable iOS inline playback
     (this.audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
@@ -50,6 +50,7 @@ export class HtmlAudioEngine implements PlayerEngine {
       src = track.audio.m4a;
     }
 
+    this.audio.preload = 'auto';
     this.audio.src = src;
     this.audio.load();
   }

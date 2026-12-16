@@ -18,7 +18,6 @@ export const playlist: Track[] = [
     note: "Playful bossa nova rhythm, acoustic chords, and smooth jazz vocals for late-night focus sessions.",
     audio: {
       mp3: "/audio/lover-girl.mp3",
-      m4a: "/audio/lover-girl.m4a",
     },
     cover: {
       src640: "/covers/lover-girl.webp",
@@ -50,7 +49,6 @@ export const playlist: Track[] = [
     note: "Upbeat jazz bossa nova about unrequited love; breezy acoustic tempo for flow state coding.",
     audio: {
       mp3: "/audio/from-the-start.mp3",
-      m4a: "/audio/from-the-start.m4a",
     },
     cover: {
       src640: "/covers/from-the-start.webp",
@@ -82,7 +80,6 @@ export const playlist: Track[] = [
     note: "Minimalist piano ballad, melancholic resonance, and deep emotional clarity for late-night debugging.",
     audio: {
       mp3: "/audio/glimpse-of-us.mp3",
-      m4a: "/audio/glimpse-of-us.m4a",
     },
     cover: {
       src640: "/covers/glimpse-of-us.webp",
@@ -114,7 +111,6 @@ export const playlist: Track[] = [
     note: "Ethereal synth-pop and slow-burning nostalgia when solving stubborn race conditions.",
     audio: {
       mp3: "/audio/die-for-you.mp3",
-      m4a: "/audio/die-for-you.m4a",
     },
     cover: {
       src640: "/covers/die-for-you.webp",
@@ -146,7 +142,6 @@ export const playlist: Track[] = [
     note: "Fast-paced trap-pop beat and crisp hi-hats for shipping PRs before the deadline.",
     audio: {
       mp3: "/audio/feeling-like-the-end.mp3",
-      m4a: "/audio/feeling-like-the-end.m4a",
     },
     cover: {
       src640: "/covers/feeling-like-the-end.webp",
@@ -178,7 +173,6 @@ export const playlist: Track[] = [
     note: "Gentle acoustic guitar swells and soothing vocals to wind down after a long release.",
     audio: {
       mp3: "/audio/before-the-day-is-done.mp3",
-      m4a: "/audio/before-the-day-is-done.m4a",
     },
     cover: {
       src640: "/covers/before-the-day-is-done.webp",
@@ -210,7 +204,6 @@ export const playlist: Track[] = [
     note: "Atmospheric synths and deep sub-bass for peak 1 AM terminal sessions.",
     audio: {
       mp3: "/audio/1am-freestyle.mp3",
-      m4a: "/audio/1am-freestyle.m4a",
     },
     cover: {
       src640: "/covers/1am-freestyle.webp",
@@ -242,7 +235,6 @@ export const playlist: Track[] = [
     note: "Classic 60s Shirelles sample layered with lo-fi indie-pop grooves and hypnotic charm.",
     audio: {
       mp3: "/audio/lovers-rock.mp3",
-      m4a: "/audio/lovers-rock.m4a",
     },
     cover: {
       src640: "/covers/lovers-rock.webp",
@@ -274,7 +266,6 @@ export const playlist: Track[] = [
     note: "Hypnotic hip-hop breakbeats and retro samples to keep rhythm through deep refactors.",
     audio: {
       mp3: "/audio/not-allowed.mp3",
-      m4a: "/audio/not-allowed.m4a",
     },
     cover: {
       src640: "/covers/not-allowed.webp",
@@ -306,7 +297,6 @@ export const playlist: Track[] = [
     note: "Moody storytelling and laid-back sample loops for tracing elusive logs.",
     audio: {
       mp3: "/audio/cigarettes-out-the-window.mp3",
-      m4a: "/audio/cigarettes-out-the-window.m4a",
     },
     cover: {
       src640: "/covers/cigarettes-out-the-window.webp",
@@ -338,7 +328,6 @@ export const playlist: Track[] = [
     note: "Bright chiming guitars and catchy nostalgic hooks for celebrating green CI runs.",
     audio: {
       mp3: "/audio/blue-hair.mp3",
-      m4a: "/audio/blue-hair.m4a",
     },
     cover: {
       src640: "/covers/blue-hair.webp",
@@ -370,7 +359,6 @@ export const playlist: Track[] = [
     note: "Jazzy rhodes and wry sample dialogue to close out a successful deploy.",
     audio: {
       mp3: "/audio/taking-whats-not-yours.mp3",
-      m4a: "/audio/taking-whats-not-yours.m4a",
     },
     cover: {
       src640: "/covers/taking-whats-not-yours.webp",
