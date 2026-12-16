@@ -1,6 +1,8 @@
+export type SkillTier = "Core" | "Comfortable" | "Learning";
+
 export type SkillItem = {
   name: string;
-  level?: number; // 0-100 percentage for skill bar (Frontend, Backend, AI only)
+  tier?: SkillTier;
   core?: boolean;
 };
 
@@ -17,13 +19,13 @@ export const skillGroups: SkillGroup[] = [
     index: "01",
     category: "Frontend",
     items: [
-      { name: "React", level: 90, core: true },
-      { name: "TypeScript", level: 70, core: true },
-      { name: "Vite", level: 85 },
-      { name: "Tailwind CSS", level: 90, core: true },
-      { name: "HTML/CSS/JS", level: 92 },
-      { name: "GSAP", level: 75, core: true },
-      { name: "Framer Motion", level: 70 },
+      { name: "React", tier: "Core", core: true },
+      { name: "TypeScript", tier: "Core", core: true },
+      { name: "Vite", tier: "Comfortable" },
+      { name: "Tailwind CSS", tier: "Core", core: true },
+      { name: "HTML/CSS/JS", tier: "Core" },
+      { name: "GSAP", tier: "Core", core: true },
+      { name: "Framer Motion", tier: "Comfortable" },
     ],
   },
   {
@@ -31,9 +33,9 @@ export const skillGroups: SkillGroup[] = [
     index: "02",
     category: "Backend & Data",
     items: [
-      { name: "Python", level: 78, core: true },
-      { name: "FastAPI", level: 70 },
-      { name: "REST APIs", level: 75 },
+      { name: "Python", tier: "Core", core: true },
+      { name: "FastAPI", tier: "Comfortable" },
+      { name: "REST APIs", tier: "Comfortable" },
     ],
   },
   {
@@ -41,10 +43,10 @@ export const skillGroups: SkillGroup[] = [
     index: "03",
     category: "AI & Machine Learning",
     items: [
-      { name: "RAG", level: 65, core: true },
-      { name: "Sentiment analysis", level: 60 },
-      { name: "Prompt engineering", level: 88, core: true },
-      { name: "Ollama (local LLMs)", level: 60 },
+      { name: "RAG", tier: "Core", core: true },
+      { name: "Sentiment analysis", tier: "Comfortable" },
+      { name: "Prompt engineering", tier: "Core", core: true },
+      { name: "Ollama (local LLMs)", tier: "Learning" },
     ],
   },
   {
@@ -52,9 +54,9 @@ export const skillGroups: SkillGroup[] = [
     index: "04",
     category: "Embedded / IoT",
     items: [
-      { name: "ESP32-S3", core: true },
-      { name: "ESP32-P4" },
-      { name: "Sensors & servos" },
+      { name: "ESP32-S3", tier: "Core", core: true },
+      { name: "ESP32-P4", tier: "Comfortable" },
+      { name: "Sensors & servos", tier: "Comfortable" },
     ],
   },
   {
@@ -62,10 +64,10 @@ export const skillGroups: SkillGroup[] = [
     index: "05",
     category: "Workflow & Cloud",
     items: [
-      { name: "Google Antigravity", core: true },
-      { name: "Git & GitHub" },
-      { name: "Cloudflare Pages" },
-      { name: "Excel (intermediate)" },
+      { name: "Google Antigravity", tier: "Core", core: true },
+      { name: "Git & GitHub", tier: "Comfortable" },
+      { name: "Cloudflare Pages", tier: "Comfortable" },
+      { name: "Excel", tier: "Comfortable" },
     ],
   },
   {
@@ -73,10 +75,10 @@ export const skillGroups: SkillGroup[] = [
     index: "06",
     category: "Spoken Languages",
     items: [
-      { name: "English — intermediate–advanced" },
-      { name: "Hindi — advanced" },
-      { name: "Japanese — learning" },
-      { name: "Spanish — learning" },
+      { name: "English", tier: "Comfortable" },
+      { name: "Hindi", tier: "Core" },
+      { name: "Japanese", tier: "Learning" },
+      { name: "Spanish", tier: "Learning" },
     ],
   },
 ];
@@ -105,4 +107,3 @@ export const constellationNodes: ConstellationNode[] = [
   { id: "ollama", name: "Ollama", x: 12, y: 92, core: false, connections: ["prompt", "esp32"] },
   { id: "esp32", name: "ESP32-S3", x: 54, y: 92, core: true, connections: ["python", "ollama"] },
 ];
-
