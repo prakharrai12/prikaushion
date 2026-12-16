@@ -71,7 +71,7 @@ export const Controls: React.FC<ControlsProps> = ({
         type="button"
         onClick={onPrev}
         aria-label="Previous track"
-        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-full text-[rgba(244,239,228,0.7)] hover:text-[#F4EFE4] hover:-translate-x-0.5 active:translate-x-0 transition-all focus:outline-none"
+        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-full text-[rgba(244,239,228,0.7)] hover:text-[#F4EFE4] hover:-translate-x-0.5 active:translate-x-0 transition-[color,transform] duration-200 focus:outline-none"
       >
         <SkipBack className="w-5 h-5" />
       </button>
@@ -83,7 +83,7 @@ export const Controls: React.FC<ControlsProps> = ({
         disabled={!hasAudio}
         aria-label={isPlaying ? 'Pause' : 'Play'}
         title={!hasAudio ? 'Audio coming soon' : undefined}
-        className={`relative shrink-0 aspect-square ${playButtonSize} rounded-full bg-[#F4EFE4] text-[#0A0A0B] flex items-center justify-center shadow-xl hover:bg-[#E01B24] hover:text-[#F4EFE4] hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none ${
+        className={`relative shrink-0 aspect-square ${playButtonSize} rounded-full bg-[#F4EFE4] text-[#0A0A0B] flex items-center justify-center shadow-xl hover:bg-[#E01B24] hover:text-[#F4EFE4] hover:scale-105 active:scale-95 transition-[background-color,color,transform,opacity] duration-200 focus:outline-none ${
           !hasAudio ? 'opacity-35 cursor-not-allowed hover:bg-[#F4EFE4] hover:text-[#0A0A0B]' : ''
         }`}
       >
@@ -101,7 +101,7 @@ export const Controls: React.FC<ControlsProps> = ({
         type="button"
         onClick={onNext}
         aria-label="Next track"
-        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-full text-[rgba(244,239,228,0.7)] hover:text-[#F4EFE4] hover:translate-x-0.5 active:translate-x-0 transition-all focus:outline-none"
+        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-full text-[rgba(244,239,228,0.7)] hover:text-[#F4EFE4] hover:translate-x-0.5 active:translate-x-0 transition-[color,transform] duration-200 focus:outline-none"
       >
         <SkipForward className="w-5 h-5" />
       </button>

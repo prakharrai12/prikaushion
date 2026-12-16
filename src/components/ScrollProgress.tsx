@@ -32,16 +32,13 @@ export const ScrollProgress: React.FC = () => {
       const progress = totalScroll > 0 ? Math.min(1, Math.max(0, currentScroll / totalScroll)) : 0;
       setScrollProgress(progress);
 
-      // Determine active section
-      const scrollPos = window.scrollY + window.innerHeight * 0.35;
+      // Determine active section using viewport rect (accurate after pinned sections)
+      const threshold = window.innerHeight * 0.35;
       for (let i = SECTIONS.length - 1; i >= 0; i--) {
         const sec = document.getElementById(SECTIONS[i].id);
-        if (sec) {
-          const top = sec.offsetTop;
-          if (scrollPos >= top) {
-            setActiveSection(SECTIONS[i].id);
-            break;
-          }
+        if (sec && sec.getBoundingClientRect().top <= threshold) {
+          setActiveSection(SECTIONS[i].id);
+          break;
         }
       }
     };
@@ -76,7 +73,7 @@ export const ScrollProgress: React.FC = () => {
             <div key={sec.id} className="relative flex items-center justify-center group">
               {/* Tooltip on Left */}
               <div
-                className={`absolute right-6 px-2.5 py-1 bg-obsidian border border-bone-faint text-bone font-mono text-[10px] tracking-widest uppercase rounded whitespace-nowrap transition-all duration-200 pointer-events-none ${
+                className={`absolute right-6 px-2.5 py-1 bg-obsidian border border-bone-faint text-bone font-mono text-[10px] tracking-widest uppercase rounded whitespace-nowrap transition-[opacity,transform] duration-200 pointer-events-none ${
                   isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
                 }`}
               >
@@ -98,7 +95,7 @@ export const ScrollProgress: React.FC = () => {
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-crimson" />
                   </span>
                 ) : (
-                  <span className="h-1.5 w-1.5 rounded-full bg-bone/30 group-hover:bg-bone group-hover:scale-150 transition-all duration-200" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-bone/30 group-hover:bg-bone group-hover:scale-150 transition-[background-color,transform] duration-200" />
                 )}
               </button>
             </div>

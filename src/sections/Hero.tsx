@@ -4,7 +4,7 @@ import { MagneticButton } from '../components/MagneticButton';
 import { scrollToTarget } from '../lib/lenis';
 import { site } from '../config/site';
 import { gsap } from '../lib/gsap';
-import { isTouchDevice } from '../lib/utils';
+import { isTouchDevice, isReducedMotion } from '../lib/utils';
 
 export const Hero: React.FC = () => {
   const containerRef = useRef<HTMLElement>(null);
@@ -33,51 +33,94 @@ export const Hero: React.FC = () => {
 
   useEffect(() => {
     const isTouch = isTouchDevice();
+    const reduced = isReducedMotion();
+    const container = containerRef.current;
+
+    type CachedChar = { el: HTMLElement; docCx: number; docCy: number };
+    let cachedChars: CachedChar[] = [];
+    let kCenter: { docCx: number; docCy: number } | null = null;
+
+    const measurePositions = () => {
+      const sy = window.scrollY;
+      if (container) {
+        const chars = container.querySelectorAll<HTMLElement>('.hero-name-char');
+        cachedChars = Array.from(chars).map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            el,
+            docCx: r.left + r.width / 2,
+            docCy: r.top + sy + r.height / 2,
+          };
+        });
+      }
+      if (theKRef.current) {
+        const kr = theKRef.current.getBoundingClientRect();
+        kCenter = {
+          docCx: kr.left + kr.width / 2,
+          docCy: kr.top + sy + kr.height / 2,
+        };
+      }
+    };
 
     // 1. Entrance timeline
-    const tl = gsap.timeline({ delay: 0.2 });
+    const tl = gsap.timeline({
+      delay: reduced ? 0 : 0.15,
+      onComplete: measurePositions,
+    });
 
-    tl.fromTo(kickerRef.current, { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 0);
-
-    const chars1 = line1Ref.current?.querySelectorAll('.char');
-    const chars2 = line2Ref.current?.querySelectorAll('.char');
-
-    if (chars1) {
-      tl.fromTo(
-        chars1,
-        { yPercent: 110, rotateZ: 4, opacity: 0 },
-        { yPercent: 0, rotateZ: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.025 },
-        0.1
+    if (reduced) {
+      gsap.set(
+        [kickerRef.current, line3Ref.current, roleRef.current, metaRef.current, ctaRef.current],
+        { opacity: 1, y: 0, scale: 1 }
       );
+      const chars = container?.querySelectorAll('.char');
+      if (chars) gsap.set(chars, { yPercent: 0, rotateZ: 0, opacity: 1 });
+      if (theKRef.current) gsap.set(theKRef.current, { scale: 1, opacity: 0.9, rotate: 0 });
+      measurePositions();
+    } else {
+      tl.fromTo(kickerRef.current, { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0);
+
+      const chars1 = line1Ref.current?.querySelectorAll('.char');
+      const chars2 = line2Ref.current?.querySelectorAll('.char');
+
+      if (chars1) {
+        tl.fromTo(
+          chars1,
+          { yPercent: 110, rotateZ: 4, opacity: 0 },
+          { yPercent: 0, rotateZ: 0, opacity: 1, duration: 0.85, ease: 'power3.out', stagger: 0.02 },
+          0.08
+        );
+      }
+
+      if (chars2) {
+        tl.fromTo(
+          chars2,
+          { yPercent: 110, rotateZ: 4, opacity: 0 },
+          { yPercent: 0, rotateZ: 0, opacity: 1, duration: 0.85, ease: 'power3.out', stagger: 0.02 },
+          0.2
+        );
+      }
+
+      tl.fromTo(line3Ref.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0.35);
+      tl.fromTo(roleRef.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0.45);
+      tl.fromTo(metaRef.current, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0.55);
+      tl.fromTo(ctaRef.current, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out' }, 0.65);
+
+      if (theKRef.current) {
+        tl.fromTo(
+          theKRef.current,
+          { scale: 0.75, opacity: 0, rotate: -8 },
+          { scale: 1, opacity: 0.9, rotate: 0, duration: 1.1, ease: 'power3.out' },
+          0.15
+        );
+      }
     }
 
-    if (chars2) {
-      tl.fromTo(
-        chars2,
-        { yPercent: 110, rotateZ: 4, opacity: 0 },
-        { yPercent: 0, rotateZ: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.025 },
-        0.28
-      );
-    }
-
-    tl.fromTo(line3Ref.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.46);
-    tl.fromTo(roleRef.current, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.65);
-    tl.fromTo(metaRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.85);
-    tl.fromTo(ctaRef.current, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' }, 1.0);
-
-    if (theKRef.current) {
-      tl.fromTo(
-        theKRef.current,
-        { scale: 0.7, opacity: 0, rotate: -8 },
-        { scale: 1, opacity: 0.9, rotate: 0, duration: 1.6, ease: 'expo.out' },
-        0.2
-      );
-    }
-
-    // Touch device: gentle auto-oscillation weight wave (4s loop)
-    if (isTouch && containerRef.current) {
-      const allChars = containerRef.current.querySelectorAll<HTMLElement>('.hero-name-char');
-      allChars.forEach((ch, idx) => {
+    // Touch device: gentle auto-oscillation weight wave (skipped if reduced motion)
+    let touchOscillationTweens: gsap.core.Tween[] = [];
+    if (isTouch && !reduced && container) {
+      const allChars = container.querySelectorAll<HTMLElement>('.hero-name-char');
+      touchOscillationTweens = Array.from(allChars).map((ch, idx) =>
         gsap.to(ch, {
           fontVariationSettings: "'opsz' 144, 'SOFT' 30, 'WONK' 1, 'wght' 800",
           duration: 2,
@@ -85,13 +128,14 @@ export const Hero: React.FC = () => {
           yoyo: true,
           repeat: -1,
           delay: idx * 0.18,
-        });
-      });
+        })
+      );
     }
 
-    // 2. The K idle sway
-    if (theKRef.current) {
-      gsap.to(theKRef.current, {
+    // 2. The K idle sway (paused off-screen or reduced motion)
+    let kSwayTween: gsap.core.Tween | null = null;
+    if (theKRef.current && !reduced) {
+      kSwayTween = gsap.to(theKRef.current, {
         rotate: '3deg',
         duration: 8,
         ease: 'sine.inOut',
@@ -100,73 +144,127 @@ export const Hero: React.FC = () => {
       });
     }
 
-    // 3. Mouse move interactions (THE K 3D tilt, name weight reaction, laggy glow)
+    // 3. Mouse move interactions using cached positions + shared gsap.ticker for glow
     let targetGlowX = window.innerWidth * 0.7;
     let targetGlowY = window.innerHeight * 0.2;
     let currentGlowX = targetGlowX;
     let currentGlowY = targetGlowY;
-    let animId: number;
+    let isHeroVisible = true;
+    let tickerAttached = false;
+    let glowSettled = false;
+
+    const syncAnimations = () => {
+      const active = isHeroVisible && !document.hidden && !isReducedMotion();
+      if (kSwayTween) {
+        if (active) kSwayTween.play();
+        else kSwayTween.pause();
+      }
+      touchOscillationTweens.forEach((tw) => {
+        if (active) tw.play();
+        else tw.pause();
+      });
+
+      const shouldTickGlow = active && !isTouch && !glowSettled;
+      if (shouldTickGlow && !tickerAttached) {
+        gsap.ticker.add(renderGlow);
+        tickerAttached = true;
+      } else if (!shouldTickGlow && tickerAttached) {
+        gsap.ticker.remove(renderGlow);
+        tickerAttached = false;
+      }
+    };
+
+    const renderGlow = (_time: number, deltaTime: number) => {
+      const dt = Math.min(deltaTime, 50) / 16.667;
+      const factor = 1 - Math.pow(1 - 0.06, dt);
+      currentGlowX += (targetGlowX - currentGlowX) * factor;
+      currentGlowY += (targetGlowY - currentGlowY) * factor;
+
+      if (cursorGlowRef.current) {
+        cursorGlowRef.current.style.transform = `translate3d(${currentGlowX.toFixed(1)}px, ${currentGlowY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+
+      if (Math.abs(targetGlowX - currentGlowX) < 0.25 && Math.abs(targetGlowY - currentGlowY) < 0.25) {
+        glowSettled = true;
+        syncAnimations();
+      }
+    };
 
     const onMouseMove = (e: MouseEvent) => {
+      if (!isHeroVisible || isTouch || isReducedMotion()) return;
+
       targetGlowX = e.clientX;
       targetGlowY = e.clientY;
+      glowSettled = false;
+      syncAnimations();
 
-      if (!isTouch && theKRef.current) {
-        const kRect = theKRef.current.getBoundingClientRect();
-        const kCenterX = kRect.left + kRect.width / 2;
-        const kCenterY = kRect.top + kRect.height / 2;
-        const tiltX = -((e.clientY - kCenterY) / window.innerHeight) * 16;
-        const tiltY = ((e.clientX - kCenterX) / window.innerWidth) * 16;
+      const sy = window.scrollY;
+
+      if (theKRef.current && kCenter) {
+        const tiltX = -((e.clientY + sy - kCenter.docCy) / window.innerHeight) * 16;
+        const tiltY = ((e.clientX - kCenter.docCx) / window.innerWidth) * 16;
 
         gsap.to(theKRef.current, {
           rotateX: tiltX,
           rotateY: tiltY,
-          duration: 0.6,
+          duration: 0.4,
           ease: 'power2.out',
         });
       }
 
-      // Name variable font weight reaction
-      if (!isTouch && containerRef.current) {
-        const allChars = containerRef.current.querySelectorAll<HTMLElement>('.hero-name-char');
-        allChars.forEach((ch) => {
-          const rect = ch.getBoundingClientRect();
-          const dist = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+      // Name variable font weight reaction using cached coordinates (no getBoundingClientRect!)
+      if (cachedChars.length > 0) {
+        const cursorDocY = e.clientY + sy;
+        for (let i = 0; i < cachedChars.length; i++) {
+          const { el, docCx, docCy } = cachedChars[i];
+          const dist = Math.hypot(e.clientX - docCx, cursorDocY - docCy);
           if (dist < 180) {
             const wght = Math.round(800 - (dist / 180) * 500);
-            ch.style.fontVariationSettings = `'opsz' 144, 'SOFT' 30, 'WONK' 1, 'wght' ${wght}`;
-            // Subtle repel
-            const repelX = ((rect.left + rect.width / 2 - e.clientX) / 180) * 8;
-            const repelY = ((rect.top + rect.height / 2 - e.clientY) / 180) * 8;
-            ch.style.transform = `translate3d(${repelX}px, ${repelY}px, 0)`;
-          } else {
-            ch.style.fontVariationSettings = '';
-            ch.style.transform = 'translate3d(0, 0, 0)';
+            el.style.fontVariationSettings = `'opsz' 144, 'SOFT' 30, 'WONK' 1, 'wght' ${wght}`;
+            const repelX = ((docCx - e.clientX) / 180) * 8;
+            const repelY = ((docCy - cursorDocY) / 180) * 8;
+            el.style.transform = `translate3d(${repelX.toFixed(1)}px, ${repelY.toFixed(1)}px, 0)`;
+          } else if (el.style.fontVariationSettings !== '' || el.style.transform !== '') {
+            el.style.fontVariationSettings = '';
+            el.style.transform = '';
           }
-        });
+        }
       }
     };
 
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    if (!isTouch) {
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+    }
 
-    // Render loop for laggy atmospheric cursor glow
-    const render = () => {
-      currentGlowX += (targetGlowX - currentGlowX) * 0.05;
-      currentGlowY += (targetGlowY - currentGlowY) * 0.05;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = entries[0]?.isIntersecting ?? false;
+        if (isHeroVisible) measurePositions();
+        syncAnimations();
+      },
+      { threshold: 0 }
+    );
+    if (container) observer.observe(container);
 
-      if (cursorGlowRef.current) {
-        cursorGlowRef.current.style.transform = `translate3d(${currentGlowX}px, ${currentGlowY}px, 0) translate(-50%, -50%)`;
-      }
-      animId = requestAnimationFrame(render);
-    };
+    const onResize = () => measurePositions();
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', syncAnimations);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measurePositions).catch(() => {});
+    }
 
-    animId = requestAnimationFrame(render);
+    // Set initial glow transform once
+    if (cursorGlowRef.current) {
+      cursorGlowRef.current.style.transform = `translate3d(${currentGlowX}px, ${currentGlowY}px, 0) translate(-50%, -50%)`;
+    }
+    syncAnimations();
 
     // 4. Scroll-out parallax
-    if (containerRef.current) {
-      const scrollTl = gsap.timeline({
+    let scrollTl: gsap.core.Timeline | null = null;
+    if (container && !reduced) {
+      scrollTl = gsap.timeline({
         scrollTrigger: {
-          trigger: containerRef.current,
+          trigger: container,
           start: 'top top',
           end: 'bottom top',
           scrub: 1,
@@ -182,8 +280,14 @@ export const Hero: React.FC = () => {
     }
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('mousemove', onMouseMove);
-      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', syncAnimations);
+      if (tickerAttached) gsap.ticker.remove(renderGlow);
+      kSwayTween?.kill();
+      touchOscillationTweens.forEach((tw) => tw.kill());
+      scrollTl?.kill();
       tl.kill();
     };
   }, []);
@@ -236,13 +340,17 @@ export const Hero: React.FC = () => {
       data-accent-x="70%"
       data-accent-y="10%"
       data-intentional-mask="true"
-      className="relative min-h-[100svh] w-full flex flex-col justify-end pt-32 pb-16 md:pb-24 overflow-hidden select-none"
+      className="relative min-h-[100svh] w-full flex flex-col justify-end pt-24 pb-24 md:pb-16 overflow-hidden select-none"
       aria-label="Introduction and Hero"
     >
-      {/* Laggy Atmospheric Crimson Glow */}
+      {/* Laggy Atmospheric Crimson Glow (radial gradient, zero blur filter) */}
       <div
         ref={cursorGlowRef}
-        className="fixed top-0 left-0 w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] rounded-full blur-[120px] bg-crimson opacity-[0.16] pointer-events-none -z-10"
+        className="absolute top-0 left-0 w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] rounded-full pointer-events-none -z-10"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(224, 27, 36, 0.16) 0%, rgba(224, 27, 36, 0.05) 42%, transparent 72%)',
+        }}
       />
 
       {/* Orbit Arc Background Line rotating 360deg / 60s */}
@@ -279,7 +387,7 @@ export const Hero: React.FC = () => {
         ref={theKRef}
         onClick={handleKClick}
         data-cursor="view"
-        className="absolute right-[-8vw] top-[14vh] md:top-[12vh] w-[45vw] max-w-[620px] cursor-pointer z-10 select-none will-change-transform opacity-90 transition-transform duration-300"
+        className="absolute right-[-6vw] top-[14vh] md:top-[12vh] w-[36vw] max-w-[480px] cursor-pointer z-10 select-none will-change-transform opacity-90 transition-transform duration-200"
         style={{ perspective: 1200 }}
         title="Click the starburst"
         aria-label="Interactive prikaushion K starburst"
@@ -306,9 +414,9 @@ export const Hero: React.FC = () => {
         </div>
 
         {/* Semantic H1: Stacked Name (Fraunces Fluid Mega) */}
-        <h1 className="font-display leading-[0.88] tracking-[-0.035em] mb-4">
+        <h1 className="font-display leading-[0.9] tracking-[-0.035em] mb-4">
           {/* Line 1: PRAKHAR (Fraunces 300) */}
-          <div ref={line1Ref} className="title-line-mask font-light text-[clamp(2.8rem,11.5vw,14rem)] text-bone">
+          <div ref={line1Ref} className="title-line-mask font-light text-bone" style={{ fontSize: 'var(--fs-mega)' }}>
             {'PRAKHAR'.split('').map((char, i) => (
               <span key={i} className="char hero-name-char inline-block will-change-transform">
                 {char}
@@ -317,7 +425,7 @@ export const Hero: React.FC = () => {
           </div>
 
           {/* Line 2: KAUSHIK (Fraunces 800 with red K) */}
-          <div ref={line2Ref} className="title-line-mask font-extrabold text-[clamp(2.8rem,11.5vw,14rem)] text-bone mt-1">
+          <div ref={line2Ref} className="title-line-mask font-extrabold text-bone mt-1" style={{ fontSize: 'var(--fs-mega)' }}>
             <span className="char hero-name-char inline-block text-crimson will-change-transform">K</span>
             {'AUSHIK'.split('').map((char, i) => (
               <span key={i} className="char hero-name-char inline-block will-change-transform">
@@ -329,7 +437,7 @@ export const Hero: React.FC = () => {
           {/* Line 3: a.k.a. VishRim (Instrument Serif italic crimson) */}
           <span
             ref={line3Ref}
-            className="font-whisper block text-[clamp(1.8rem,4.5vw,4.5rem)] text-crimson mt-2 tracking-tight"
+            className="font-whisper block text-[clamp(1.5rem,3.4vw,3.25rem)] text-crimson mt-2 tracking-tight"
           >
             a.k.a. VishRim
           </span>
@@ -338,7 +446,7 @@ export const Hero: React.FC = () => {
         {/* Role Statement */}
         <p
           ref={roleRef}
-          className="font-sans text-[clamp(1.15rem,1.6vw,1.6rem)] text-bone-dim max-w-[54ch] leading-relaxed mb-6"
+          className="font-sans text-[var(--fs-lead)] text-bone-dim max-w-[54ch] leading-relaxed mb-5"
         >
           I design and build frontends that feel expensive — and teach the next generation to code.
         </p>
@@ -346,7 +454,7 @@ export const Hero: React.FC = () => {
         {/* Meta Row (Mono caps with sparkle dividers) */}
         <div
           ref={metaRef}
-          className="flex flex-wrap items-center gap-3 md:gap-4 font-mono text-xs uppercase tracking-widest text-bone-dim mb-10"
+          className="flex flex-wrap items-center gap-3 md:gap-4 font-mono text-xs uppercase tracking-widest text-bone-dim mb-7"
         >
           <span>NEW DELHI, IN</span>
           <svg viewBox="0 0 100 100" fill="#E01B24" className="w-3 h-3">
@@ -371,37 +479,27 @@ export const Hero: React.FC = () => {
             }}
             strength={0.3}
             data-cursor="link"
-            className="h-14 px-8 rounded-pill bg-crimson text-ink font-mono text-xs uppercase tracking-widest font-semibold hover:bg-bone transition-all duration-300 shadow-[0_10px_30px_rgba(224,27,36,0.3)] group"
+            className="h-12 min-h-[44px] px-7 rounded-pill bg-crimson text-ink font-mono text-xs uppercase tracking-widest font-semibold hover:bg-bone transition-colors duration-200 shadow-[0_10px_30px_rgba(224,27,36,0.3)] group"
           >
             <span>See my work</span>
             <span className="ml-2 inline-block group-hover:translate-y-1 transition-transform duration-300">↓</span>
           </MagneticButton>
 
-          {/* Secondary CTA: "Download CV" */}
-          <div className="relative group">
+          {/* Secondary CTA: "Download CV" (shown only once resume PDF is configured) */}
+          {isCvAvailable && (
             <MagneticButton
               as="a"
-              href={isCvAvailable ? site.resumeUrl : undefined}
-              target={isCvAvailable ? '_blank' : undefined}
-              rel={isCvAvailable ? 'noopener noreferrer' : undefined}
+              href={site.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download="Prakhar_Rai_Resume.pdf"
               strength={0.3}
-              data-cursor={isCvAvailable ? 'link' : undefined}
-              disabled={!isCvAvailable}
-              className={`h-14 px-8 rounded-pill border border-bone-faint font-mono text-xs uppercase tracking-widest transition-all duration-300 ${
-                isCvAvailable
-                  ? 'text-bone hover:border-crimson hover:text-crimson'
-                  : 'text-bone/40 border-bone/20 cursor-not-allowed opacity-60'
-              }`}
+              data-cursor="link"
+              className="h-12 min-h-[44px] px-7 rounded-pill border border-bone-faint font-mono text-xs uppercase tracking-widest transition-colors duration-200 text-bone hover:border-crimson hover:text-crimson"
             >
               <span>Download CV</span>
             </MagneticButton>
-
-            {!isCvAvailable && (
-              <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-charcoal border border-bone-faint text-bone-dim text-[10px] font-mono tracking-widest uppercase rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
-                CV coming soon
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </Container>
 

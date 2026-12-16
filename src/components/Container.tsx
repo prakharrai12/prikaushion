@@ -14,7 +14,7 @@ export const Container: React.FC<ContainerProps> = ({
 }) => {
   return (
     <Component
-      className={`w-full max-w-[1440px] mx-auto px-[clamp(20px,5vw,80px)] ${className}`}
+      className={`w-full max-w-[var(--container-max)] mx-auto px-[var(--gutter)] ${className}`}
       {...props}
     >
       {children}

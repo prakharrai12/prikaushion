@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '../lib/gsap';
+import { DUR, EASE } from '../lib/ease';
+import { isReducedMotion } from '../lib/utils';
 
 interface SectionHeaderProps {
   index: string; // e.g. "01"
@@ -64,19 +66,36 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   };
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const revealImmediately = () => {
+      if (hairlineFillRef.current) gsap.set(hairlineFillRef.current, { scaleX: 1 });
+      if (sparkleRef.current) gsap.set(sparkleRef.current, { scale: 1, rotate: 0, opacity: 1 });
+      const allChars = titleRef.current?.querySelectorAll('.char');
+      if (allChars?.length) gsap.set(allChars, { yPercent: 0, opacity: 1 });
+      if (introRef.current) gsap.set(introRef.current, { y: 0, opacity: 1 });
+      if (digitRollRef.current) gsap.set(digitRollRef.current, { yPercent: 0, opacity: 1 });
+    };
+
+    if (isReducedMotion()) {
+      revealImmediately();
+      return;
+    }
+
+    let hasPlayed = false;
 
     const ctx = gsap.context(() => {
-      // 1. Ghost word parallax scrub
+      // 1. Ghost word parallax scrub (transform only)
       if (ghostRef.current) {
         gsap.fromTo(
           ghostRef.current,
-          { x: '8vw' },
+          { x: '6vw' },
           {
-            x: '-8vw',
+            x: '-6vw',
             ease: 'none',
             scrollTrigger: {
-              trigger: containerRef.current,
+              trigger: container,
               start: 'top bottom',
               end: 'bottom top',
               scrub: 1,
@@ -85,21 +104,23 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         );
       }
 
-      // 2. Section enter timeline
+      // 2. Section enter timeline (plays once, 700ms reveal, transform & opacity only)
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: containerRef.current,
-          start: 'top 80%',
+          trigger: container,
+          start: 'top 90%',
           once: true,
+          onEnter: () => {
+            hasPlayed = true;
+          },
         },
       });
 
-      // Hairline draw + sparkle
       if (hairlineFillRef.current) {
         tl.fromTo(
           hairlineFillRef.current,
           { scaleX: 0 },
-          { scaleX: 1, duration: 1.4, ease: 'expo.inOut' },
+          { scaleX: 1, duration: DUR.reveal, ease: EASE.out },
           0
         );
       }
@@ -107,101 +128,105 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       if (sparkleRef.current) {
         tl.fromTo(
           sparkleRef.current,
-          { scale: 0, rotate: -90, opacity: 0 },
-          { scale: 1, rotate: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.7)' },
-          1.0
+          { scale: 0, rotate: -45, opacity: 0 },
+          { scale: 1, rotate: 0, opacity: 1, duration: DUR.ui, ease: EASE.out },
+          0.35
         );
       }
 
-      // Title characters animation
       const line1Chars = titleRef.current?.querySelectorAll('.line-1 .char');
       const line2Chars = titleRef.current?.querySelectorAll('.line-2 .char');
-      const whisperWords = titleRef.current?.querySelectorAll('.whisper-word');
 
       if (line1Chars && line1Chars.length) {
-        gsap.set(line1Chars, { yPercent: 110, rotateZ: 4, opacity: 0 });
+        gsap.set(line1Chars, { yPercent: 105, opacity: 0 });
         tl.to(
           line1Chars,
           {
             yPercent: 0,
-            rotateZ: 0,
             opacity: 1,
-            duration: 1.1,
-            ease: 'expo.out',
-            stagger: 0.02,
+            duration: DUR.reveal,
+            ease: EASE.out,
+            stagger: 0.015,
           },
-          0.1
+          0.05
         );
       }
 
       if (line2Chars && line2Chars.length) {
-        gsap.set(line2Chars, { yPercent: 110, rotateZ: 4, opacity: 0 });
+        gsap.set(line2Chars, { yPercent: 105, opacity: 0 });
         tl.to(
           line2Chars,
           {
             yPercent: 0,
-            rotateZ: 0,
             opacity: 1,
-            duration: 1.1,
-            ease: 'expo.out',
-            stagger: 0.02,
+            duration: DUR.reveal,
+            ease: EASE.out,
+            stagger: 0.015,
           },
-          0.28
+          0.16
         );
       }
 
-      if (whisperWords && whisperWords.length) {
-        tl.fromTo(
-          whisperWords,
-          { letterSpacing: '0.2em' },
-          { letterSpacing: '-0.01em', duration: 1.4, ease: 'power4.out' },
-          0.3
-        );
-      }
-
-      // Intro line fade up
       if (introRef.current) {
         tl.fromTo(
           introRef.current,
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
-          0.5
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: DUR.reveal, ease: EASE.out },
+          0.25
         );
       }
 
-      // Digit-roll animation on index entry
       if (digitRollRef.current) {
         tl.fromTo(
           digitRollRef.current,
           { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.8, ease: 'back.out(2)' },
-          0.1
+          { yPercent: 0, opacity: 1, duration: DUR.ui, ease: EASE.out },
+          0.05
         );
       }
 
       // Sticky mini header tracking for long sections
-      if (stickyMini && containerRef.current) {
+      if (stickyMini) {
         ScrollTrigger.create({
-          trigger: containerRef.current,
+          trigger: container,
           start: 'bottom top+=100',
-          endTrigger: containerRef.current.closest('section') || undefined,
+          endTrigger: container.closest('section') || undefined,
           end: 'bottom top+=160',
           onToggle: (self) => setShowStickyMini(self.isActive),
         });
       }
     }, containerRef);
 
-    return () => ctx.revert();
+    // Safety net: never leave important headings invisible if a ScrollTrigger misses
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !hasPlayed) {
+          window.setTimeout(() => {
+            if (!hasPlayed) {
+              hasPlayed = true;
+              revealImmediately();
+            }
+          }, 900);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      ctx.revert();
+    };
   }, [line1, line2, stickyMini]);
 
   const isPaper = theme === 'paper';
 
   return (
-    <div ref={containerRef} className="relative w-full mb-16 md:mb-24 select-none">
+    <div ref={containerRef} className="relative w-full mb-10 md:mb-14 select-none">
       {/* Sticky Mini Header for long sections */}
       {stickyMini && (
         <div
-          className={`fixed top-[92px] left-[clamp(20px,5vw,80px)] z-30 flex items-center gap-2.5 px-3.5 py-1.5 rounded-pill bg-obsidian/90 backdrop-blur-md border border-bone-faint font-mono text-[11px] uppercase tracking-widest text-bone shadow-2xl transition-all duration-300 ${
+          className={`fixed top-[84px] left-[max(var(--gutter),calc((100vw-var(--container-max))/2+var(--gutter)))] z-30 flex items-center gap-2.5 px-3 py-1.5 rounded-pill bg-obsidian/90 backdrop-blur-md border border-bone-faint font-mono text-[11px] uppercase tracking-widest text-bone shadow-2xl transition-[opacity,transform] duration-300 ${
             showStickyMini ? 'opacity-100 translate-y-0 visible pointer-events-auto' : 'opacity-0 -translate-y-2 invisible pointer-events-none'
           }`}
           aria-hidden="true"
@@ -222,16 +247,16 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             </span>
             <span>)</span>
           </span>
-          <span className={isPaper ? 'text-ink/70' : 'text-bone/70'}>{metaName}</span>
+          <span className={isPaper ? 'text-ink/80' : 'text-bone/80'}>{metaName}</span>
         </div>
-        <div className={`flex items-center gap-1.5 ${isPaper ? 'text-ink/60' : 'text-bone/60'}`}>
+        <div className={`flex items-center gap-1.5 ${isPaper ? 'text-ink/75' : 'text-bone/75'}`}>
           <span>SCROLL</span>
           <span className="inline-block animate-bounce text-crimson">↓</span>
         </div>
       </div>
 
       {/* 2. Hairline Rule with Drawing Crimson Overlay & Sparkle */}
-      <div className="relative w-full h-[1px] bg-bone-faint mb-8 md:mb-12">
+      <div className="relative w-full h-[1px] bg-bone-faint mb-6 md:mb-8">
         <div
           ref={hairlineFillRef}
           className="absolute inset-0 bg-crimson origin-left h-[1px]"
@@ -250,7 +275,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       <div
         ref={ghostRef}
         aria-hidden="true"
-        className={`absolute -top-12 md:-top-20 left-[-2vw] font-display font-black text-ghost pointer-events-none whitespace-nowrap text-[clamp(5rem,16vw,16rem)] leading-none -z-10 ${
+        className={`absolute -top-8 md:-top-12 left-0 font-display font-black text-ghost pointer-events-none whitespace-nowrap text-[clamp(3.5rem,11vw,9.5rem)] leading-none -z-10 ${
           isPaper ? 'text-ghost-paper' : 'text-ghost'
         }`}
       >
@@ -260,7 +285,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {/* 4. Two-Line Section Title */}
       <h2
         ref={titleRef}
-        className={`font-display tracking-tight leading-[0.92] ${
+        className={`font-display tracking-tight leading-[0.95] ${
           isPaper ? 'text-ink' : 'text-bone'
         }`}
         style={{ fontSize: 'var(--fs-title)' }}
@@ -281,8 +306,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {intro && (
         <p
           ref={introRef}
-          className={`mt-6 md:mt-8 font-sans text-[clamp(1.1rem,1.5vw,1.4rem)] leading-relaxed max-w-[46ch] ${
-            isPaper ? 'text-ink/75' : 'text-bone-dim'
+          className={`mt-5 md:mt-6 font-sans text-[clamp(1rem,1.35vw,1.25rem)] leading-relaxed max-w-[48ch] ${
+            isPaper ? 'text-ink/80' : 'text-bone-dim'
           }`}
         >
           {intro}

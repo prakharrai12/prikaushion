@@ -3,6 +3,8 @@ import { Container } from '../components/Container';
 import { SectionHeader } from '../components/SectionHeader';
 import { experiences } from '../config/experience';
 import { gsap } from '../lib/gsap';
+import { DUR, EASE } from '../lib/ease';
+import { isReducedMotion } from '../lib/utils';
 
 export const Work: React.FC = () => {
   const containerRef = useRef<HTMLElement>(null);
@@ -12,6 +14,11 @@ export const Work: React.FC = () => {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    if (isReducedMotion()) {
+      if (timelineLineRef.current) gsap.set(timelineLineRef.current, { scaleY: 1 });
+      return;
+    }
 
     const ctx = gsap.context(() => {
       // 1. Scrubbed vertical crimson timeline line fill
@@ -32,7 +39,7 @@ export const Work: React.FC = () => {
         );
       }
 
-      // 2. Animate each timeline row on scroll
+      // 2. Animate each timeline row on scroll (once, transform & opacity only)
       const rows = container.querySelectorAll<HTMLElement>('.timeline-row');
       rows.forEach((row) => {
         const dateEl = row.querySelector('.row-date');
@@ -44,25 +51,25 @@ export const Work: React.FC = () => {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: row,
-            start: 'top 82%',
+            start: 'top 88%',
             once: true,
           },
         });
 
         if (dateEl) {
-          tl.fromTo(dateEl, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: 'expo.out' }, 0);
+          tl.fromTo(dateEl, { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: DUR.reveal, ease: EASE.out }, 0);
         }
         if (roleEl) {
-          tl.fromTo(roleEl, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, ease: 'expo.out' }, 0.1);
+          tl.fromTo(roleEl, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: DUR.reveal, ease: EASE.out }, 0.06);
         }
         if (descEl) {
-          tl.fromTo(descEl, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.2);
+          tl.fromTo(descEl, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: DUR.reveal, ease: EASE.out }, 0.12);
         }
         if (tags && tags.length) {
-          tl.fromTo(tags, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, stagger: 0.05, ease: 'back.out(1.5)' }, 0.35);
+          tl.fromTo(tags, { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: DUR.ui, stagger: 0.04, ease: EASE.out }, 0.2);
         }
         if (node) {
-          tl.to(node, { borderColor: '#E01B24', backgroundColor: '#E01B24', duration: 0.4 }, 0.2);
+          tl.to(node, { borderColor: '#E01B24', backgroundColor: '#E01B24', duration: DUR.ui }, 0.15);
         }
       });
     }, containerRef);
@@ -100,7 +107,7 @@ export const Work: React.FC = () => {
         />
 
         {/* Vertical Interactive Timeline */}
-        <div className="relative pl-8 md:pl-14 mt-12 flex flex-col gap-14 md:gap-20">
+        <div className="relative pl-8 md:pl-14 mt-8 flex flex-col gap-8 md:gap-12">
         {/* Full-Height Vertical Guide Line */}
         <div className="absolute left-[21px] md:left-[31px] top-2 bottom-6 w-[2px] bg-bone-faint origin-top">
           {/* Crimson fill growing with scroll */}
@@ -120,7 +127,7 @@ export const Work: React.FC = () => {
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
               onMouseMove={handleMouseMove}
-              className={`timeline-row relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-10 p-6 md:p-8 rounded-md transition-all duration-400 group overflow-hidden border border-transparent ${
+              className={`timeline-row relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 p-5 md:p-7 rounded-md transition-opacity duration-400 group overflow-hidden border border-transparent ${
                 isOtherHovered ? 'opacity-35' : 'opacity-100'
               } ${isHovered ? 'border-bone/20 bg-charcoal/40 shadow-2xl surface-elevated' : ''}`}
               style={{
@@ -131,7 +138,7 @@ export const Work: React.FC = () => {
             >
               {/* Timeline Node on Left Line (centered on the 2px guide line) */}
               <div
-                className="timeline-node absolute -left-[16px] md:-left-[30px] top-9 w-3 h-3 rounded-full border border-bone-faint bg-ink transition-all duration-300 z-10"
+                className="timeline-node absolute -left-[16px] md:-left-[30px] top-9 w-3 h-3 rounded-full border border-bone-faint bg-ink transition-[background-color,border-color,transform] duration-200 z-10"
               />
 
               {/* Left Column (Cols 1-3): Date & Location */}
@@ -150,8 +157,8 @@ export const Work: React.FC = () => {
               <div className="md:col-span-8 flex flex-col">
                 <div className="overflow-hidden">
                   <h3
-                    className={`row-role font-display font-extrabold text-2xl md:text-3xl text-bone transition-transform duration-300 ${
-                      isHovered ? 'translate-x-3 text-crimson-glow' : 'translate-x-0'
+                    className={`row-role font-display font-extrabold text-xl md:text-2xl text-bone transition-transform duration-200 ${
+                      isHovered ? 'translate-x-2 text-crimson-glow' : 'translate-x-0'
                     }`}
                   >
                     {exp.role}
@@ -162,7 +169,7 @@ export const Work: React.FC = () => {
                   {exp.org}
                 </div>
 
-                <p className="row-desc font-sans text-bone-dim text-[1.0625rem] leading-[1.7] max-w-[62ch]">
+                <p className="row-desc font-sans text-bone-dim text-base leading-[1.7] max-w-[62ch]">
                   {exp.description}
                 </p>
 

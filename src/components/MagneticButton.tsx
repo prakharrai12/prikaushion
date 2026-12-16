@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { gsap } from '../lib/gsap';
-import { isTouchDevice } from '../lib/utils';
+import { DUR, EASE } from '../lib/ease';
+import { isTouchDevice, isReducedMotion } from '../lib/utils';
 
 interface MagneticButtonProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
@@ -8,6 +9,7 @@ interface MagneticButtonProps extends React.HTMLAttributes<HTMLElement> {
   href?: string;
   target?: string;
   rel?: string;
+  download?: string | boolean;
   strength?: number;
   className?: string;
   disabled?: boolean;
@@ -22,6 +24,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   href,
   target,
   rel,
+  download,
   strength = 0.35,
   className = '',
   disabled = false,
@@ -33,7 +36,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const elRef = useRef<HTMLElement | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (disabled || isTouchDevice() || !elRef.current) return;
+    if (disabled || isTouchDevice() || isReducedMotion() || !elRef.current) return;
 
     const bounds = elRef.current.getBoundingClientRect();
     const centerX = bounds.left + bounds.width / 2;
@@ -45,8 +48,8 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     gsap.to(elRef.current, {
       x: deltaX,
       y: deltaY,
-      duration: 0.35,
-      ease: 'power2.out',
+      duration: DUR.hover,
+      ease: EASE.out,
     });
   };
 
@@ -56,8 +59,8 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     gsap.to(elRef.current, {
       x: 0,
       y: 0,
-      duration: 0.6,
-      ease: 'power3.out',
+      duration: DUR.ui,
+      ease: EASE.out,
     });
   };
 
@@ -80,6 +83,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
         href={href}
         target={target}
         rel={rel}
+        download={download}
         {...commonProps}
       >
         {children}

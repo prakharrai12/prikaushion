@@ -35,7 +35,7 @@ export const QueueList: React.FC<QueueListProps> = ({
           <div
             key={track.id}
             onClick={() => onSelectTrack(idx)}
-            className={`group relative flex items-center justify-between py-3.5 px-4 rounded-lg cursor-pointer transition-all duration-300 hover:bg-[rgba(244,239,228,0.04)] ${
+            className={`group relative flex items-center justify-between py-3.5 px-4 rounded-lg cursor-pointer transition-colors duration-200 hover:bg-[rgba(244,239,228,0.04)] ${
               isCurrent ? 'bg-[rgba(244,239,228,0.03)]' : ''
             }`}
           >

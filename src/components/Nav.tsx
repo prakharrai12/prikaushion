@@ -23,6 +23,7 @@ export const Nav: React.FC = () => {
   const [isKHovered, setIsKHovered] = useState(false);
 
   const lastScrollY = useRef(0);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -53,11 +54,11 @@ export const Nav: React.FC = () => {
         }
       }
 
-      // Determine active nav link
-      const scrollThreshold = currentY + 160;
+      // Determine active nav link using viewport rect (accurate after pinned sections)
+      const threshold = 160;
       for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
         const el = document.getElementById(NAV_LINKS[i].id);
-        if (el && scrollThreshold >= el.offsetTop) {
+        if (el && el.getBoundingClientRect().top <= threshold) {
           setActiveId(NAV_LINKS[i].id);
           break;
         }
@@ -73,12 +74,17 @@ export const Nav: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMobileMenuOpen]);
@@ -92,14 +98,16 @@ export const Nav: React.FC = () => {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 h-[84px] z-[80] px-[var(--gutter)] flex items-center justify-between transition-all duration-500 ease-out ${
+        onFocusCapture={() => setIsHidden(false)}
+        className={`fixed top-0 left-0 right-0 h-[76px] z-[80] flex items-center transition-[transform,background-color,border-color] duration-400 ease-out ${
           isHidden ? '-translate-y-full' : 'translate-y-0'
         } ${
           isScrolled
-            ? 'bg-[#0A0A0B]/65 backdrop-blur-[14px] saturate-[120%] border-b border-bone-faint shadow-2xl'
+            ? 'bg-[#0A0A0B]/70 backdrop-blur-[14px] saturate-[120%] border-b border-bone-faint shadow-2xl'
             : 'bg-transparent'
         }`}
       >
+        <div className="w-full max-w-[var(--container-max)] mx-auto px-[var(--gutter)] flex items-center justify-between gap-4">
         {/* Left: Wordmark "prikaushion" with live interactive red K */}
         <a
           href="#home"
@@ -120,7 +128,7 @@ export const Nav: React.FC = () => {
             <svg
               viewBox="0 0 100 100"
               fill="#E01B24"
-              className={`absolute -top-2 -right-3 w-3 h-3 transition-all duration-300 pointer-events-none ${
+              className={`absolute -top-2 -right-3 w-3 h-3 transition-[opacity,transform] duration-200 pointer-events-none ${
                 isKHovered ? 'opacity-100 scale-100 rotate-45' : 'opacity-0 scale-0'
               }`}
             >
@@ -144,7 +152,7 @@ export const Nav: React.FC = () => {
                 className={`relative flex items-center py-3 min-h-[44px] touch-expand transition-colors duration-300 group ${
                   isActive
                     ? isOverPaper ? 'text-ink font-semibold' : 'text-bone font-semibold'
-                    : isOverPaper ? 'text-ink/60 hover:text-ink' : 'text-bone-dim hover:text-bone'
+                    : isOverPaper ? 'text-ink/80 hover:text-ink' : 'text-bone-dim hover:text-bone'
                 }`}
               >
                 {/* 6px Crimson Active Dot */}
@@ -167,17 +175,18 @@ export const Nav: React.FC = () => {
             onClick={(e) => handleNavClick(e, '#contact')}
             strength={0.3}
             data-cursor="link"
-            className="hidden sm:inline-flex px-5 py-2.5 min-h-[44px] items-center rounded-pill border border-crimson text-crimson hover:bg-crimson hover:text-ink font-mono text-xs uppercase tracking-widest transition-all duration-300 group"
+            className="hidden sm:inline-flex px-4 py-2 min-h-[44px] items-center rounded-pill border border-crimson text-crimson hover:bg-crimson hover:text-ink font-mono text-xs uppercase tracking-widest transition-colors duration-200 group shrink-0"
           >
             <span>Hire me</span>
             <span className="ml-1.5 inline-block group-hover:rotate-45 transition-transform duration-300">↗</span>
           </MagneticButton>
 
-          {/* Mobile Hamburger Button (< 900px) */}
+          {/* Mobile Hamburger Button (< 1024px) */}
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-3 min-w-[44px] min-h-[44px] text-bone focus:outline-none z-50 flex flex-col justify-center items-center gap-1.5 touch-expand"
+            className="lg:hidden p-3 min-w-[44px] min-h-[44px] text-bone z-50 flex flex-col justify-center items-center gap-1.5 touch-expand"
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMobileMenuOpen}
           >
@@ -193,12 +202,14 @@ export const Nav: React.FC = () => {
             />
           </button>
         </div>
+        </div>
       </header>
 
       {/* Full-screen Mobile Menu Overlay */}
       <div
-        className={`fixed inset-0 h-[100dvh] z-[75] bg-ink flex flex-col justify-between p-8 pt-28 lg:hidden transition-all duration-500 ease-in-out ${
-          isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none -translate-y-4'
+        aria-hidden={!isMobileMenuOpen}
+        className={`fixed inset-0 h-[100dvh] z-[75] bg-ink flex flex-col justify-between p-6 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:hidden transition-[opacity,transform] duration-400 ease-out ${
+          isMobileMenuOpen ? 'opacity-100 pointer-events-auto visible' : 'opacity-0 pointer-events-none invisible -translate-y-4'
         }`}
       >
         {/* Crimson glow in bottom left */}

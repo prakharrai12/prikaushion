@@ -65,7 +65,7 @@ export const Section: React.FC = () => {
     <section
       id="go-to"
       data-bg="grad-void"
-      className="relative min-h-screen py-16 md:py-32 overflow-hidden select-none cgt-root"
+      className="relative py-[var(--section-y)] overflow-x-clip select-none cgt-root"
     >
       {/* Section-Scoped Backdrop Layer (§10.5) */}
       {currentTrack && (
@@ -116,8 +116,8 @@ export const Section: React.FC = () => {
           intro="What's in my headphones when the commits get serious. Press play — I'll keep it low."
         />
 
-        {/* 1. Orbit Carousel Stage (cols 1–12, ~60vh) */}
-        <div className="mt-8 mb-12">
+        {/* 1. Orbit Carousel Stage (cols 1–12) */}
+        <div className="mt-6 mb-8">
           <OrbitCarousel
             tracks={tracks}
             activeIndex={carouselIndex}
@@ -131,7 +131,7 @@ export const Section: React.FC = () => {
         </div>
 
         {/* 2. Transport & Meta Control Bar (12-column grid) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center p-5 sm:p-6 md:p-8 rounded-2xl md:rounded-[28px] cgt-glass border border-[#F4EFE4]/15 mb-10 md:mb-16 shadow-2xl">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center p-5 sm:p-6 md:p-8 rounded-2xl md:rounded-[28px] cgt-glass border border-[#F4EFE4]/15 mb-8 md:mb-12 shadow-2xl">
           {/* COLS 1–4: Now Playing Meta */}
           <div className="md:col-span-4 min-w-0 text-center md:text-left flex flex-col items-center md:items-start">
             <div className="flex items-center gap-2 mb-2">
@@ -222,7 +222,7 @@ export const Section: React.FC = () => {
                 setUiState('IMMERSIVE');
               }}
               data-cursor="view"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-full border border-[#F4EFE4]/20 bg-[#F4EFE4]/5 hover:bg-[#F4EFE4]/15 hover:border-[#E01B24]/50 transition-all font-mono text-[11px] uppercase tracking-wider text-[#F4EFE4] group"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-full border border-[#F4EFE4]/20 bg-[#F4EFE4]/5 hover:bg-[#F4EFE4]/15 hover:border-[#E01B24]/50 transition-colors duration-200 font-mono text-[11px] uppercase tracking-wider text-[#F4EFE4] group"
             >
               <Maximize2 className="w-3.5 h-3.5 text-[#E01B24] group-hover:scale-110 transition-transform" />
               <span>Open Lyrics &amp; Now Playing</span>
@@ -231,12 +231,12 @@ export const Section: React.FC = () => {
         </div>
 
         {/* 3. Queue List (Cols 1–12) */}
-        <div className="mb-12">
+        <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-[#F4EFE4]/60">
+            <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-[#F4EFE4]/75">
               TRACKLIST / QUEUE
             </h4>
-            <span className="font-mono text-[11px] text-[#F4EFE4]/40">
+            <span className="font-mono text-[11px] text-[#F4EFE4]/70">
               {tracks.length} TRACKS
             </span>
           </div>

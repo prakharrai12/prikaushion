@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Container } from '../components/Container';
 import { SectionHeader } from '../components/SectionHeader';
 import { gsap } from '../lib/gsap';
+import { DUR, EASE } from '../lib/ease';
+import { isReducedMotion } from '../lib/utils';
 
 export const Education: React.FC = () => {
   const containerRef = useRef<HTMLElement>(null);
@@ -9,25 +11,40 @@ export const Education: React.FC = () => {
   const [cgpaCounter, setCgpaCounter] = useState(0);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const radius = 48;
+    const circumference = 2 * Math.PI * radius;
+    const targetOffset = circumference * (1 - 7.43 / 10);
+
+    if (isReducedMotion()) {
+      setCgpaCounter(7.43);
+      if (ringRef.current) {
+        gsap.set(ringRef.current, {
+          strokeDasharray: circumference,
+          strokeDashoffset: targetOffset,
+        });
+      }
+      return;
+    }
 
     const ctx = gsap.context(() => {
-      // 1. Cards stagger-rise animation
-      const cards = containerRef.current?.querySelectorAll<HTMLElement>('.edu-card');
-      if (cards) {
+      // 1. Cards stagger-rise animation (transform & opacity only, once)
+      const cards = container.querySelectorAll<HTMLElement>('.edu-card');
+      if (cards.length) {
         gsap.fromTo(
           cards,
-          { y: 60, rotateX: 12, opacity: 0 },
+          { y: 28, opacity: 0 },
           {
             y: 0,
-            rotateX: 0,
             opacity: 1,
-            duration: 1.1,
-            stagger: 0.15,
-            ease: 'expo.out',
+            duration: DUR.reveal,
+            stagger: 0.1,
+            ease: EASE.out,
             scrollTrigger: {
-              trigger: containerRef.current,
-              start: 'top 75%',
+              trigger: container,
+              start: 'top 85%',
               once: true,
             },
           }
@@ -36,11 +53,6 @@ export const Education: React.FC = () => {
 
       // 2. CGPA Ring and counter animation
       if (ringRef.current) {
-        const radius = 48;
-        const circumference = 2 * Math.PI * radius;
-        const targetPercent = 7.43 / 10;
-        const targetOffset = circumference * (1 - targetPercent);
-
         gsap.set(ringRef.current, {
           strokeDasharray: circumference,
           strokeDashoffset: circumference,
@@ -51,7 +63,7 @@ export const Education: React.FC = () => {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: ringRef.current,
-            start: 'top 85%',
+            start: 'top 90%',
             once: true,
           },
         });
@@ -60,8 +72,8 @@ export const Education: React.FC = () => {
           ringRef.current,
           {
             strokeDashoffset: targetOffset,
-            duration: 1.6,
-            ease: 'expo.out',
+            duration: DUR.reveal,
+            ease: EASE.out,
           },
           0
         );
@@ -70,8 +82,8 @@ export const Education: React.FC = () => {
           counterObj,
           {
             val: 7.43,
-            duration: 1.6,
-            ease: 'expo.out',
+            duration: DUR.reveal,
+            ease: EASE.out,
             onUpdate: () => {
               setCgpaCounter(Number(counterObj.val.toFixed(2)));
             },
@@ -103,21 +115,21 @@ export const Education: React.FC = () => {
           line2="*learning*"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mt-8" style={{ perspective: 1000 }}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mt-6" style={{ perspective: 1000 }}>
         {/* Card 1: Academics (Cols 1-6) */}
-        <div className="edu-card surface-card lg:col-span-6 rounded-lg border border-bone-faint bg-obsidian p-6 sm:p-8 md:p-12 shadow-2xl flex flex-col justify-between hover:-translate-y-2 hover:border-bone/35 hover:shadow-[0_20px_60px_-15px_rgba(224,27,36,0.25)] transition-all duration-400">
+        <div className="edu-card surface-card lg:col-span-6 rounded-lg border border-bone-faint bg-obsidian p-6 md:p-8 shadow-2xl flex flex-col justify-between hover:-translate-y-1.5 hover:border-bone/35 hover:shadow-[0_20px_50px_-15px_rgba(224,27,36,0.22)] transition-[transform,border-color,box-shadow] duration-200">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
               ACADEMIC DEGREE
             </span>
-            <h3 className="font-display font-extrabold text-2xl md:text-3xl text-bone leading-tight mt-3 mb-2">
+            <h3 className="font-display font-extrabold text-xl md:text-2xl text-bone leading-tight mt-3 mb-2">
               Diploma in Computer Science Engineering
             </h3>
-            <p className="font-sans text-bone-dim text-lg">
+            <p className="font-sans text-bone-dim text-base">
               Amity University, Greater Noida Campus
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-widest text-bone-dim mt-6 pt-6 border-t border-bone-faint">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-widest text-bone-dim mt-5 pt-5 border-t border-bone-faint">
               <span>SEP 2024 — MAY 2027</span>
               <span className="text-crimson">·</span>
               <span>5TH SEMESTER</span>
@@ -127,8 +139,8 @@ export const Education: React.FC = () => {
           </div>
 
           {/* CGPA Progress Ring */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 mt-8 pt-6 border-t border-bone-faint">
-            <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 mt-6 pt-5 border-t border-bone-faint">
+            <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 110 110">
                 <circle
                   cx="55"
@@ -159,7 +171,7 @@ export const Education: React.FC = () => {
               <div className="font-mono text-xs uppercase tracking-widest text-bone font-medium">
                 CUMULATIVE GPA
               </div>
-              <p className="font-sans text-xs text-bone-dim mt-1 max-w-[28ch]">
+              <p className="font-sans text-base text-bone-dim mt-1 max-w-[30ch]">
                 Rigorous coursework spanning Algorithms, Data Structures, OOP, Web and Operating Systems.
               </p>
             </div>
@@ -167,59 +179,59 @@ export const Education: React.FC = () => {
         </div>
 
         {/* Card 2: Clubs & Leadership Roles (Cols 7-12) */}
-        <div className="edu-card surface-card lg:col-span-6 rounded-lg border border-bone-faint bg-obsidian p-6 sm:p-8 md:p-12 shadow-2xl flex flex-col justify-between hover:-translate-y-2 hover:border-bone/35 hover:shadow-[0_20px_60px_-15px_rgba(224,27,36,0.25)] transition-all duration-400">
+        <div className="edu-card surface-card lg:col-span-6 rounded-lg border border-bone-faint bg-obsidian p-6 md:p-8 shadow-2xl flex flex-col justify-between hover:-translate-y-1.5 hover:border-bone/35 hover:shadow-[0_20px_50px_-15px_rgba(224,27,36,0.22)] transition-[transform,border-color,box-shadow] duration-200">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
               CAMPUS &amp; COMMUNITY
             </span>
-            <h3 className="font-display font-extrabold text-2xl md:text-3xl text-bone leading-tight mt-3 mb-6">
+            <h3 className="font-display font-extrabold text-xl md:text-2xl text-bone leading-tight mt-3 mb-5">
               Clubs &amp; Student Coordination
             </h3>
 
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5">
               {/* Club 1: Aegis */}
-              <div className="group/item flex items-start justify-between pb-6 border-b border-bone-faint cursor-default">
+              <div className="group/item flex items-start justify-between pb-5 border-b border-bone-faint cursor-default">
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="font-display font-bold text-xl text-bone group-hover/item:text-crimson transition-colors">
+                    <span className="font-display font-bold text-lg text-bone group-hover/item:text-crimson transition-colors">
                       Aegis
                     </span>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-crimson px-2 py-0.5 border border-crimson/30 rounded-pill">
                       CORE MEMBER
                     </span>
                   </div>
-                  <p className="font-sans text-sm text-bone-dim mt-1.5">
+                  <p className="font-sans text-base text-bone-dim mt-1.5">
                     Student coordinator for major college events, logistics, and technical hackathons.
                   </p>
                 </div>
                 <svg
                   viewBox="0 0 100 100"
                   fill="#E01B24"
-                  className="w-4 h-4 shrink-0 mt-1 transition-transform duration-500 group-hover/item:rotate-180"
+                  className="w-4 h-4 shrink-0 mt-1 transition-transform duration-400 group-hover/item:rotate-180"
                 >
                   <path d="M50 0 C50 32 68 50 100 50 C68 50 50 68 50 100 C50 68 32 50 0 50 C32 50 50 32 50 0 Z" />
                 </svg>
               </div>
 
               {/* Club 2: Aarohan */}
-              <div className="group/item flex items-start justify-between pb-6 border-b border-bone-faint cursor-default">
+              <div className="group/item flex items-start justify-between pb-5 border-b border-bone-faint cursor-default">
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="font-display font-bold text-xl text-bone group-hover/item:text-crimson transition-colors">
+                    <span className="font-display font-bold text-lg text-bone group-hover/item:text-crimson transition-colors">
                       Aarohan
                     </span>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-bone-dim px-2 py-0.5 border border-bone-faint rounded-pill">
                       MEMBER
                     </span>
                   </div>
-                  <p className="font-sans text-sm text-bone-dim mt-1.5">
+                  <p className="font-sans text-base text-bone-dim mt-1.5">
                     Active participant in campus cultural initiatives and student outreach programs.
                   </p>
                 </div>
                 <svg
                   viewBox="0 0 100 100"
                   fill="#F4EFE4"
-                  className="w-4 h-4 shrink-0 mt-1 opacity-40 transition-transform duration-500 group-hover/item:rotate-180"
+                  className="w-4 h-4 shrink-0 mt-1 opacity-50 transition-transform duration-400 group-hover/item:rotate-180"
                 >
                   <path d="M50 0 C50 32 68 50 100 50 C68 50 50 68 50 100 C50 68 32 50 0 50 C32 50 50 32 50 0 Z" />
                 </svg>
@@ -227,14 +239,14 @@ export const Education: React.FC = () => {
             </div>
           </div>
 
-          <p className="font-mono text-[11px] uppercase tracking-widest text-bone-dim mt-6 pt-4">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-bone-dim mt-5 pt-4">
             CAMPUS LEADERSHIP · 2024 — PRESENT
           </p>
         </div>
 
         {/* Card 3: Courses & Certificates (Wide, Cols 1-12) */}
-        <div className="edu-card surface-card lg:col-span-12 rounded-lg border border-bone-faint bg-obsidian p-6 sm:p-8 md:p-12 shadow-2xl hover:-translate-y-2 hover:border-bone/35 hover:shadow-[0_20px_60px_-15px_rgba(224,27,36,0.25)] transition-all duration-400">
-          <div className="flex items-center justify-between mb-6">
+        <div className="edu-card surface-card lg:col-span-12 rounded-lg border border-bone-faint bg-obsidian p-6 md:p-8 shadow-2xl hover:-translate-y-1.5 hover:border-bone/35 hover:shadow-[0_20px_50px_-15px_rgba(224,27,36,0.22)] transition-[transform,border-color,box-shadow] duration-200">
+          <div className="flex items-center justify-between mb-5">
             <span className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
               VERIFIED CREDENTIALS
             </span>
@@ -243,13 +255,13 @@ export const Education: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-bone-faint">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-bone-faint">
             <div className="flex flex-col p-4 rounded bg-charcoal/40 border border-bone-faint/50 hover:border-crimson/50 transition-colors">
               <span className="font-mono text-xs text-crimson font-medium mb-1">2024</span>
               <h4 className="font-display font-bold text-lg text-bone">
                 Python &amp; AI Summer Camp
               </h4>
-              <p className="font-sans text-xs text-bone-dim mt-1.5">
+              <p className="font-sans text-base text-bone-dim mt-1.5">
                 Rancho Labs × IIT Delhi IHFC
               </p>
             </div>
@@ -259,7 +271,7 @@ export const Education: React.FC = () => {
               <h4 className="font-display font-bold text-lg text-bone">
                 STEM Educator Internship Certificate
               </h4>
-              <p className="font-sans text-xs text-bone-dim mt-1.5">
+              <p className="font-sans text-base text-bone-dim mt-1.5">
                 Vision Sports School &amp; Basketball India
               </p>
             </div>
@@ -269,7 +281,7 @@ export const Education: React.FC = () => {
               <h4 className="font-display font-bold text-lg text-bone">
                 NTCC Internship-I (PTCHIN101)
               </h4>
-              <p className="font-sans text-xs text-bone-dim mt-1.5">
+              <p className="font-sans text-base text-bone-dim mt-1.5">
                 Amity Polytechnic, AUGN Campus
               </p>
             </div>

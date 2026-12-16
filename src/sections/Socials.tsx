@@ -3,8 +3,8 @@ import { Container } from '../components/Container';
 import { SectionHeader } from '../components/SectionHeader';
 import { MagneticButton } from '../components/MagneticButton';
 import { site } from '../config/site';
-import { isTouchDevice } from '../lib/utils';
-import { ScrollTrigger } from '../lib/gsap';
+import { isTouchDevice, isReducedMotion } from '../lib/utils';
+import { gsap, ScrollTrigger } from '../lib/gsap';
 import { Github, Linkedin, Instagram, Mail, ArrowUpRight } from 'lucide-react';
 
 interface SocialItem {
@@ -27,7 +27,7 @@ const SOCIAL_LIST: SocialItem[] = [
     gradient: 'linear-gradient(135deg, #0D1117 0%, #30363D 50%, #F4EFE4 100%)',
     textColor: '#0A0A0B',
     subtitle: '11 REPOS · OPEN SOURCE BUILDS',
-    icon: <Github className="w-8 h-8" />,
+    icon: <Github className="w-6 h-6" />,
   },
   {
     index: '02',
@@ -37,7 +37,7 @@ const SOCIAL_LIST: SocialItem[] = [
     gradient: 'linear-gradient(135deg, #0A66C2 0%, #004182 100%)',
     textColor: '#FFFFFF',
     subtitle: 'LET’S CONNECT PROFESSIONALLY',
-    icon: <Linkedin className="w-8 h-8" />,
+    icon: <Linkedin className="w-6 h-6" />,
   },
   {
     index: '03',
@@ -47,7 +47,7 @@ const SOCIAL_LIST: SocialItem[] = [
     gradient: 'linear-gradient(135deg, #F58529 0%, #DD2A7B 35%, #8134AF 70%, #515BD4 100%)',
     textColor: '#FFFFFF',
     subtitle: 'BEHIND THE BUILDS & HARDWARE',
-    icon: <Instagram className="w-8 h-8" />,
+    icon: <Instagram className="w-6 h-6" />,
   },
   {
     index: '04',
@@ -57,7 +57,7 @@ const SOCIAL_LIST: SocialItem[] = [
     gradient: 'linear-gradient(110deg, #7A0F18 0%, #E01B24 60%, #FF3B3B 100%)',
     textColor: '#0A0A0B',
     subtitle: 'DIRECT INQUIRIES · REPLY IN 24H',
-    icon: <Mail className="w-8 h-8" />,
+    icon: <Mail className="w-6 h-6" />,
   },
 ];
 
@@ -66,40 +66,66 @@ export const Socials: React.FC = () => {
   const [activeItem, setActiveItem] = useState<SocialItem | null>(null);
   const floatingCardRef = useRef<HTMLDivElement>(null);
 
-  // Floating preview card mouse lerp
+  // Floating preview card mouse lerp — active only while a row is hovered
   useEffect(() => {
-    if (isTouchDevice()) return;
+    if (!activeItem || isTouchDevice() || isReducedMotion()) return;
 
     let mouseX = -300;
     let mouseY = -300;
     let currentX = -300;
     let currentY = -300;
-    let animId: number;
+    let initialized = false;
+    let tickerAttached = false;
+
+    const syncTicker = (run: boolean) => {
+      if (run && !document.hidden && !tickerAttached) {
+        gsap.ticker.add(render);
+        tickerAttached = true;
+      } else if ((!run || document.hidden) && tickerAttached) {
+        gsap.ticker.remove(render);
+        tickerAttached = false;
+      }
+    };
+
+    const render = (_time: number, deltaTime: number) => {
+      const dt = Math.min(deltaTime, 50) / 16.667;
+      const factor = 1 - Math.pow(1 - 0.16, dt);
+      currentX += (mouseX - currentX) * factor;
+      currentY += (mouseY - currentY) * factor;
+
+      if (floatingCardRef.current) {
+        floatingCardRef.current.style.transform = `translate3d(${(currentX + 28).toFixed(1)}px, ${(currentY - 80).toFixed(1)}px, 0)`;
+      }
+
+      if (Math.abs(mouseX - currentX) < 0.25 && Math.abs(mouseY - currentY) < 0.25) {
+        syncTicker(false);
+      }
+    };
 
     const onMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      if (!initialized) {
+        currentX = mouseX;
+        currentY = mouseY;
+        initialized = true;
+      }
+      syncTicker(true);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) syncTicker(false);
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-
-    const render = () => {
-      currentX += (mouseX - currentX) * 0.14;
-      currentY += (mouseY - currentY) * 0.14;
-
-      if (floatingCardRef.current) {
-        floatingCardRef.current.style.transform = `translate3d(${currentX + 28}px, ${currentY - 80}px, 0)`;
-      }
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
-      cancelAnimationFrame(animId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (tickerAttached) gsap.ticker.remove(render);
     };
-  }, []);
+  }, [activeItem]);
 
   // Touch devices: auto-flood rows as they scroll past viewport center
   useEffect(() => {
@@ -195,7 +221,7 @@ export const Socials: React.FC = () => {
               onPointerLeave={handlePointerLeave}
               data-cursor="open"
               aria-disabled={!valid}
-              className={`social-row-link group relative min-h-[100px] sm:min-h-[140px] md:h-[22vh] flex items-center justify-between px-4 sm:px-6 md:px-12 border-b border-bone-faint overflow-hidden transition-all duration-300 focus:outline-none ${
+              className={`social-row-link group relative min-h-[88px] sm:min-h-[112px] md:h-[16vh] md:min-h-[120px] flex items-center justify-between px-4 sm:px-6 md:px-10 border-b border-bone-faint overflow-hidden transition-colors duration-300 focus:outline-none ${
                 valid ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
               }`}
             >
@@ -214,7 +240,7 @@ export const Socials: React.FC = () => {
                   {item.index}
                 </span>
                 <span
-                  className="font-display font-extrabold text-[clamp(1.75rem,8vw,8.5rem)] leading-none tracking-[-0.04em] transition-colors duration-400"
+                  className="font-display font-extrabold text-[clamp(1.6rem,5.5vw,5.75rem)] leading-none tracking-[-0.04em] transition-colors duration-200"
                   style={{
                     color: isHovered ? item.textColor : 'var(--bone)',
                   }}
@@ -226,7 +252,7 @@ export const Socials: React.FC = () => {
               {/* Row Right: Handle + Circular Arrow Button */}
               <div className="relative z-10 flex items-center gap-6">
                 <span
-                  className="font-mono text-xs md:text-sm uppercase tracking-wider transition-all duration-300 hidden sm:inline"
+                  className="font-mono text-xs md:text-sm uppercase tracking-wider transition-[color,transform] duration-200 hidden sm:inline"
                   style={{
                     color: isHovered ? item.textColor : 'var(--bone-dim)',
                     transform: isHovered ? 'translateX(-8px)' : 'none',
@@ -236,13 +262,13 @@ export const Socials: React.FC = () => {
                 </span>
 
                 <div
-                  className={`w-12 h-12 md:w-14 md:h-14 rounded-full border border-bone-faint flex items-center justify-center transition-all duration-300 ${
+                  className={`w-11 h-11 md:w-12 md:h-12 rounded-full border border-bone-faint flex items-center justify-center transition-[background-color,border-color,color,transform] duration-200 ${
                     isHovered
                       ? 'bg-bone text-ink rotate-0 border-bone shadow-xl'
                       : 'text-bone rotate-45'
                   }`}
                 >
-                  <ArrowUpRight className="w-5 h-5 md:w-6 md:h-6" />
+                  <ArrowUpRight className="w-5 h-5" />
                 </div>
               </div>
             </a>
@@ -274,17 +300,17 @@ export const Socials: React.FC = () => {
       </div>
 
       {/* Magnetic Social Dock below the rows for quick access / mobile */}
-      <div className="mt-16 md:mt-24 pt-8 border-t border-bone-faint flex flex-col md:flex-row items-center justify-between gap-8">
+      <div className="mt-10 md:mt-14 pt-6 border-t border-bone-faint flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
           <span className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
             QUICK ACCESS DOCK
           </span>
-          <p className="font-sans text-sm text-bone-dim mt-1">
+          <p className="font-sans text-base text-bone-dim mt-1">
             Tap or hover any platform for instant contact.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-4 flex-wrap justify-center">
+        <div className="flex items-center gap-3 flex-wrap justify-center">
           {SOCIAL_LIST.map((item) => {
             const valid = isUrlValid(item.url);
             return (
@@ -298,11 +324,11 @@ export const Socials: React.FC = () => {
                 data-cursor="link"
                 disabled={!valid}
                 aria-label={`Open ${item.name}`}
-                className={`w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full border border-bone-faint flex items-center justify-center text-bone transition-all duration-300 hover:border-crimson hover:bg-crimson hover:text-ink ${
+                className={`w-12 h-12 md:w-14 md:h-14 rounded-full border border-bone-faint flex items-center justify-center text-bone transition-colors duration-200 hover:border-crimson hover:bg-crimson hover:text-ink ${
                   !valid ? 'opacity-40 cursor-not-allowed' : ''
                 }`}
               >
-                <div className="scale-75 sm:scale-90 md:scale-100 flex items-center justify-center">
+                <div className="flex items-center justify-center">
                   {item.icon}
                 </div>
               </MagneticButton>

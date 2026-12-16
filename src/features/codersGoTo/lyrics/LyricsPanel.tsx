@@ -170,7 +170,7 @@ export const LyricsPanel: React.FC<LyricsPanelProps> = ({
                   data-line-idx={idx}
                   onClick={() => onSeek(line.t)}
                   data-cursor="jump"
-                  className={`group relative flex items-center cursor-pointer transition-all duration-500 origin-left ${colorClass}`}
+                  className={`group relative flex items-center cursor-pointer transition-[opacity,transform,color] duration-400 origin-left ${colorClass}`}
                 >
                   {/* Active Line Left Sparkle */}
                   {isActive && (

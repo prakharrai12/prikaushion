@@ -20,27 +20,28 @@ export const Launcher: React.FC<LauncherProps> = ({ className = '' }) => {
 
   const [isHovered, setIsHovered] = useState(false);
   const [showTip, setShowTip] = useState(false);
-  const [liftOffset, setLiftOffset] = useState(0);
+  const [isScrolling, setIsScrolling] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
 
-  // Footer avoidance
+  // Auto-hide while actively scrolling so text/buttons are never obscured
   useEffect(() => {
+    let scrollIdleTimer: number | null = null;
+
     const handleScroll = () => {
-      const footer = document.querySelector('footer') || document.getElementById('footer');
-      if (!footer) return;
-      const rect = footer.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      if (rect.top < windowHeight) {
-        const overlap = Math.max(0, windowHeight - rect.top);
-        setLiftOffset(Math.min(overlap + 16, 56));
+      if (window.scrollY > 40) {
+        setIsScrolling(true);
+        if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = window.setTimeout(() => setIsScrolling(false), 650);
       } else {
-        setLiftOffset(0);
+        setIsScrolling(false);
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
+    };
   }, []);
 
   // First-visit tip hint (after 8s, once per browser)
@@ -86,10 +87,12 @@ export const Launcher: React.FC<LauncherProps> = ({ className = '' }) => {
 
   return (
     <div
-      className={`fixed z-[85] transition-transform duration-300 pointer-events-auto ${className}`}
+      className={`fixed z-[85] transition-[transform,opacity] duration-200 ${
+        isScrolling && !isHovered ? 'translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'
+      } ${className}`}
       style={{
-        bottom: `calc(max(20px, env(safe-area-inset-bottom)) + ${liftOffset}px)`,
-        left: 'max(20px, env(safe-area-inset-left))',
+        bottom: 'max(16px, env(safe-area-inset-bottom))',
+        left: 'max(16px, env(safe-area-inset-left))',
       }}
     >
       <div className="relative flex items-center">
@@ -175,16 +178,16 @@ export const Launcher: React.FC<LauncherProps> = ({ className = '' }) => {
               {/* Mini Equalizer indicator in lower right corner */}
               <div className="absolute bottom-1 right-1.5 flex items-end gap-[1.5px] px-1 py-0.5 rounded bg-[#0A0A0B]/80 backdrop-blur-sm pointer-events-none">
                 <span
-                  className="w-[2px] bg-[#F4EFE4] rounded-t-full transition-all duration-75"
-                  style={{ height: `${Math.max(3, energy.bass * 9)}px` }}
+                  className="w-[2px] h-[9px] origin-bottom bg-[#F4EFE4] rounded-t-full transition-transform duration-75"
+                  style={{ transform: `scaleY(${Math.max(0.3, energy.bass)})` }}
                 />
                 <span
-                  className="w-[2px] bg-[#F4EFE4] rounded-t-full transition-all duration-75"
-                  style={{ height: `${Math.max(2, energy.mid * 8)}px` }}
+                  className="w-[2px] h-[9px] origin-bottom bg-[#F4EFE4] rounded-t-full transition-transform duration-75"
+                  style={{ transform: `scaleY(${Math.max(0.25, energy.mid)})` }}
                 />
                 <span
-                  className="w-[2px] bg-[#E01B24] rounded-t-full transition-all duration-75"
-                  style={{ height: `${Math.max(3, energy.high * 9)}px` }}
+                  className="w-[2px] h-[9px] origin-bottom bg-[#E01B24] rounded-t-full transition-transform duration-75"
+                  style={{ transform: `scaleY(${Math.max(0.3, energy.high)})` }}
                 />
               </div>
             </div>
@@ -225,7 +228,7 @@ export const Launcher: React.FC<LauncherProps> = ({ className = '' }) => {
                   // ignore
                 }
               }}
-              className="ml-2 text-[#F4EFE4]/50 hover:text-[#F4EFE4] text-xs p-0.5"
+              className="ml-2 text-[#F4EFE4]/75 hover:text-[#F4EFE4] text-xs p-1 min-w-[28px] min-h-[28px]"
               aria-label="Dismiss hint"
             >
               ×

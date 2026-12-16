@@ -4,6 +4,7 @@ import { SectionHeader } from '../components/SectionHeader';
 import { MagneticButton } from '../components/MagneticButton';
 import { scrollToTarget } from '../lib/lenis';
 import { gsap } from '../lib/gsap';
+import { isReducedMotion } from '../lib/utils';
 
 interface ServicePanel {
   id: string;
@@ -52,22 +53,22 @@ export const Services: React.FC = () => {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    if (!pinWrapperRef.current || !trackRef.current || window.innerWidth < 900) return;
+    if (!pinWrapperRef.current || !trackRef.current || window.innerWidth < 1024 || isReducedMotion()) return;
 
     const track = trackRef.current;
     const pinWrapper = pinWrapperRef.current;
 
-    const getScrollAmount = () => track.scrollWidth - window.innerWidth + 120;
+    const getScrollAmount = () => Math.max(0, track.scrollWidth - pinWrapper.clientWidth);
 
     const tween = gsap.to(track, {
       x: () => -getScrollAmount(),
       ease: 'none',
       scrollTrigger: {
         trigger: pinWrapper,
-        start: 'top top',
-        end: () => `+=${getScrollAmount() * 1.2}`,
+        start: 'top 96px',
+        end: () => `+=${Math.round(getScrollAmount() * 0.72)}`,
         pin: true,
-        scrub: 1,
+        scrub: 0.8,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -129,29 +130,29 @@ export const Services: React.FC = () => {
           </div>
         </div>
 
-        {/* Horizontal Track (Scrubbed on desktop, horizontal swipe with snap on mobile) */}
+        {/* Horizontal Track (Scrubbed on desktop, vertical stack on mobile) */}
         <div
           ref={trackRef}
-          className="flex lg:flex-row flex-col gap-8 lg:gap-[4vw] will-change-transform lg:w-max overflow-x-auto lg:overflow-visible pb-8 lg:pb-0"
+          className="flex lg:flex-row flex-col gap-6 lg:gap-[3vw] will-change-transform lg:w-max overflow-x-auto lg:overflow-visible pb-2 lg:pb-0"
         >
           {SERVICES.map((srv) => (
             <div
               key={srv.id}
-              className="group relative surface-card w-full lg:w-[70vw] lg:max-w-[880px] min-h-[380px] sm:min-h-[440px] lg:h-[62vh] rounded-lg border border-bone-faint bg-obsidian p-6 sm:p-8 md:p-14 shadow-2xl flex flex-col justify-between overflow-hidden shrink-0 transition-transform duration-300 hover:border-bone/30"
+              className="group relative surface-card w-full lg:w-[58vw] lg:max-w-[680px] min-h-[280px] sm:min-h-[320px] lg:h-[48vh] lg:min-h-[350px] rounded-lg border border-bone-faint bg-obsidian p-6 md:p-8 shadow-2xl flex flex-col justify-between overflow-hidden shrink-0 transition-[border-color] duration-200 hover:border-bone/30"
             >
               {/* Crimson L-Shaped Corner Brackets expanding on hover */}
               <div
-                className="absolute top-6 left-6 w-6 h-6 border-t-2 border-l-2 border-crimson origin-top-left transition-transform duration-400 group-hover:scale-125"
+                className="absolute top-5 left-5 w-5 h-5 border-t-2 border-l-2 border-crimson origin-top-left transition-transform duration-200 group-hover:scale-125"
                 aria-hidden="true"
               />
               <div
-                className="absolute bottom-6 right-6 w-6 h-6 border-b-2 border-r-2 border-crimson origin-bottom-right transition-transform duration-400 group-hover:scale-125"
+                className="absolute bottom-5 right-5 w-5 h-5 border-b-2 border-r-2 border-crimson origin-bottom-right transition-transform duration-200 group-hover:scale-125"
                 aria-hidden="true"
               />
 
               {/* Huge Ghost Number behind the Title */}
               <div
-                className="absolute -top-10 -right-6 font-display font-extrabold text-[clamp(6rem,18vw,16rem)] text-ghost pointer-events-none select-none -z-0"
+                className="absolute -top-6 -right-4 font-display font-extrabold text-[clamp(5rem,12vw,10rem)] text-ghost pointer-events-none select-none -z-0"
                 aria-hidden="true"
               >
                 {srv.index}
@@ -162,13 +163,13 @@ export const Services: React.FC = () => {
                 <span className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
                   SERVICE ({srv.index})
                 </span>
-                <h3 className="font-display font-extrabold text-[clamp(2rem,3.8vw,3.5rem)] text-bone leading-[1.1] mt-3 max-w-[18ch]">
+                <h3 className="font-display font-extrabold text-[clamp(1.6rem,2.8vw,2.5rem)] text-bone leading-[1.12] mt-2.5 max-w-[18ch]">
                   {srv.title}
                 </h3>
               </div>
 
               {/* Panel Middle: Detailed Copy */}
-              <p className="relative z-10 font-sans text-bone-dim text-[1.1rem] leading-[1.7] max-w-[54ch]">
+              <p className="relative z-10 font-sans text-bone-dim text-base leading-[1.7] max-w-[54ch]">
                 {srv.copy}
               </p>
 
@@ -187,17 +188,17 @@ export const Services: React.FC = () => {
           ))}
 
           {/* Final Slim CTA Panel */}
-          <div className="relative w-full lg:w-[45vw] lg:max-w-[560px] min-h-[360px] sm:min-h-[440px] lg:h-[62vh] rounded-lg border border-bone-faint bg-charcoal/60 p-6 sm:p-8 md:p-14 shadow-2xl flex flex-col justify-between shrink-0">
+          <div className="relative w-full lg:w-[38vw] lg:max-w-[440px] min-h-[260px] sm:min-h-[320px] lg:h-[48vh] lg:min-h-[350px] rounded-lg border border-bone-faint bg-charcoal/60 p-6 md:p-8 shadow-2xl flex flex-col justify-between shrink-0">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
                 START A CONVERSATION
               </span>
-              <h3 className="font-display font-light text-[clamp(2.2rem,3.5vw,3.2rem)] text-bone leading-[1.2] mt-4">
+              <h3 className="font-display font-light text-[clamp(1.6rem,2.6vw,2.4rem)] text-bone leading-[1.2] mt-3">
                 Have a business that needs a better front door?
               </h3>
             </div>
 
-            <div className="pt-8 border-t border-bone-faint">
+            <div className="pt-6 border-t border-bone-faint">
               <MagneticButton
                 as="a"
                 href="#contact"
@@ -207,7 +208,7 @@ export const Services: React.FC = () => {
                 }}
                 strength={0.35}
                 data-cursor="link"
-                className="h-14 px-8 rounded-pill bg-crimson text-ink font-mono text-xs uppercase tracking-widest font-semibold hover:bg-bone transition-colors shadow-lg"
+                className="h-11 min-h-[44px] px-6 rounded-pill bg-crimson text-ink font-mono text-xs uppercase tracking-widest font-semibold hover:bg-bone transition-colors duration-200 shadow-lg"
               >
                 <span>Let's talk →</span>
               </MagneticButton>

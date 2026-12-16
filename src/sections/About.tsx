@@ -3,6 +3,8 @@ import { Container } from '../components/Container';
 import { SectionHeader } from '../components/SectionHeader';
 import { site } from '../config/site';
 import { gsap, ScrollTrigger } from '../lib/gsap';
+import { DUR, EASE } from '../lib/ease';
+import { isReducedMotion, isTouchDevice } from '../lib/utils';
 
 export const About: React.FC = () => {
   const containerRef = useRef<HTMLElement>(null);
@@ -16,19 +18,25 @@ export const About: React.FC = () => {
   useEffect(() => {
     if (!containerRef.current) return;
 
+    if (isReducedMotion()) {
+      setCounterValues([10, 8, 4, 2026]);
+      return;
+    }
+
     const ctx = gsap.context(() => {
-      // 1. Portrait reveal clip-path wipe & parallax inside arched frame
+      // 1. Portrait reveal (transform + opacity only, plays once) & subtle parallax
       if (portraitFrameRef.current && portraitImgRef.current) {
         gsap.fromTo(
           portraitFrameRef.current,
-          { clipPath: 'inset(100% 0% 0% 0%)' },
+          { opacity: 0, y: 24 },
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 1.4,
-            ease: 'expo.inOut',
+            opacity: 1,
+            y: 0,
+            duration: DUR.reveal,
+            ease: EASE.out,
             scrollTrigger: {
               trigger: portraitFrameRef.current,
-              start: 'top 80%',
+              start: 'top 88%',
               once: true,
             },
           }
@@ -36,9 +44,9 @@ export const About: React.FC = () => {
 
         gsap.fromTo(
           portraitImgRef.current,
-          { scale: 1.35, yPercent: -6 },
+          { scale: 1.12, yPercent: -4 },
           {
-            yPercent: 6,
+            yPercent: 4,
             ease: 'none',
             scrollTrigger: {
               trigger: portraitFrameRef.current,
@@ -50,20 +58,21 @@ export const About: React.FC = () => {
         );
       }
 
-      // 2. Paragraph reading focus effect
+      // 2. Paragraph reveal (one-shot, transform & opacity only)
       const paras = paragraphsRef.current?.querySelectorAll<HTMLElement>('.focus-para');
       paras?.forEach((para) => {
         gsap.fromTo(
           para,
-          { opacity: 0.25 },
+          { opacity: 0.35, y: 16 },
           {
             opacity: 1,
-            ease: 'power2.out',
+            y: 0,
+            duration: DUR.reveal,
+            ease: EASE.out,
             scrollTrigger: {
               trigger: para,
-              start: 'top 75%',
-              end: 'top 45%',
-              scrub: 0.5,
+              start: 'top 88%',
+              once: true,
             },
           }
         );
@@ -76,7 +85,7 @@ export const About: React.FC = () => {
 
         ScrollTrigger.create({
           trigger: statsRef.current,
-          start: 'top 80%',
+          start: 'top 88%',
           once: true,
           onEnter: () => {
             gsap.to(dummy, {
@@ -84,8 +93,8 @@ export const About: React.FC = () => {
               c1: statsTargets[1],
               c2: statsTargets[2],
               c3: statsTargets[3],
-              duration: 2.0,
-              ease: 'power2.out',
+              duration: DUR.reveal,
+              ease: EASE.out,
               onUpdate: () => {
                 setCounterValues([
                   Math.floor(dummy.c0),
@@ -105,25 +114,25 @@ export const About: React.FC = () => {
 
   // Portrait 3D mouse tilt
   const handlePortraitMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!portraitFrameRef.current) return;
+    if (!portraitFrameRef.current || isTouchDevice() || isReducedMotion()) return;
     const rect = portraitFrameRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -8;
     gsap.to(portraitFrameRef.current, {
       rotateY: x,
       rotateX: y,
-      duration: 0.5,
-      ease: 'power2.out',
+      duration: DUR.ui,
+      ease: EASE.out,
     });
   };
 
   const handlePortraitMouseLeave = () => {
-    if (!portraitFrameRef.current) return;
+    if (!portraitFrameRef.current || isTouchDevice() || isReducedMotion()) return;
     gsap.to(portraitFrameRef.current, {
       rotateY: 0,
       rotateX: 0,
-      duration: 0.8,
-      ease: 'power3.out',
+      duration: DUR.ui,
+      ease: EASE.out,
     });
   };
 
@@ -146,10 +155,11 @@ export const About: React.FC = () => {
           line2="behind the *pixels*"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mt-6">
         {/* Left Column (Cols 1-5): Sticky Arched Portrait */}
         <div className="lg:col-span-5 lg:sticky lg:top-[12vh]">
-          <div className="relative mx-auto max-w-[420px] lg:max-w-none">
+          <div className="mx-auto max-w-[340px] lg:max-w-[380px]">
+            <div className="relative">
             {/* Echo Frame offset 14px outside with 1px bone border at 18% opacity */}
             <div
               className="absolute -inset-3.5 rounded-t-[999px] rounded-b-none border border-bone/18 pointer-events-none"
@@ -190,7 +200,7 @@ export const About: React.FC = () => {
 
             {/* Rotating Stamp Badge overlapping bottom-right corner */}
             <div
-              className="absolute -bottom-6 -right-6 md:-bottom-8 md:-right-8 w-24 h-24 md:w-32 md:h-32 z-20 pointer-events-none group-hover:[animation-play-state:paused]"
+              className="absolute -bottom-5 -right-5 md:-bottom-6 md:-right-6 w-20 h-20 md:w-24 md:h-24 z-20 pointer-events-none group-hover:[animation-play-state:paused]"
               aria-hidden="true"
             >
               <svg viewBox="0 0 200 200" className="w-full h-full animate-[spin_20s_linear_infinite]">
@@ -214,6 +224,8 @@ export const About: React.FC = () => {
               </div>
             </div>
 
+            </div>
+
             {/* Caption Under Portrait */}
             <p className="mt-6 font-mono text-[11px] uppercase tracking-widest text-bone-dim">
               FIG. 01 — PRAKHAR, FARAWAY INTERNATIONAL HACKATHON, ROUND 2.
@@ -222,9 +234,9 @@ export const About: React.FC = () => {
         </div>
 
         {/* Right Column (Cols 7-12): Scrolling Text Column */}
-        <div ref={paragraphsRef} className="lg:col-span-7 flex flex-col gap-8 md:gap-10">
+        <div ref={paragraphsRef} className="lg:col-span-7 flex flex-col gap-6">
           {/* Lead Paragraph */}
-          <p className="focus-para font-display font-light text-[clamp(1.5rem,2.4vw,2.25rem)] text-bone leading-[1.25]">
+          <p className="focus-para font-display font-light text-[clamp(1.25rem,2vw,1.75rem)] text-bone leading-[1.3]">
             I'm Prakhar — a{' '}
             <span className="font-whisper text-crimson text-[1.12em] px-1 font-normal">builder</span> and{' '}
             <span className="font-whisper text-crimson text-[1.12em] px-1 font-normal">educator</span> from New Delhi,
@@ -232,7 +244,7 @@ export const About: React.FC = () => {
           </p>
 
           {/* Body Paragraph 1 */}
-          <p className="focus-para font-sans text-bone-dim text-[1.0625rem] leading-[1.7]">
+          <p className="focus-para font-sans text-bone-dim text-base leading-[1.7]">
             I'm a diploma student in Computer Science Engineering at Amity University, Greater Noida, and I spend most
             of my days building frontend web applications — from student housing platforms and finance tools to hackathon
             websites and AI products. Everything I make starts with one question:{' '}
@@ -240,13 +252,13 @@ export const About: React.FC = () => {
           </p>
 
           {/* Body Paragraph 2 */}
-          <p className="focus-para font-sans text-bone-dim text-[1.0625rem] leading-[1.7]">
+          <p className="focus-para font-sans text-bone-dim text-base leading-[1.7]">
             Alongside building, I teach. I've taught AI, coding, Scratch and prompt engineering to students from Grade 1 to 8,
             because the best way to understand something is to make a child understand it too.
           </p>
 
           {/* Body Paragraph 3 */}
-          <p className="focus-para font-sans text-bone-dim text-[1.0625rem] leading-[1.7]">
+          <p className="focus-para font-sans text-bone-dim text-base leading-[1.7]">
             I also tinker with hardware — ESP32 boards, sensors, a desktop AI companion robot — because the web is only
             half the world. Under <strong className="text-bone font-semibold">prikaushion</strong>, my umbrella brand, I
             take on freelance work, build products, and slowly turn ideas into companies.
@@ -257,7 +269,7 @@ export const About: React.FC = () => {
             <svg viewBox="0 0 100 100" fill="#E01B24" className="w-4 h-4 mb-4">
               <path d="M50 0 C50 32 68 50 100 50 C68 50 50 68 50 100 C50 68 32 50 0 50 C32 50 50 32 50 0 Z" />
             </svg>
-            <blockquote className="font-whisper text-[clamp(2.2rem,4vw,3.6rem)] text-crimson leading-[1.1]">
+            <blockquote className="font-whisper text-[clamp(1.75rem,3vw,2.85rem)] text-crimson leading-[1.15]">
               “Classy over loud. Crafted over fast.”
             </blockquote>
           </div>
@@ -265,10 +277,10 @@ export const About: React.FC = () => {
           {/* Stats Row (Animated Counters) */}
           <div
             ref={statsRef}
-            className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-bone-faint"
+            className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6 border-t border-bone-faint"
           >
             <div className="flex flex-col">
-              <span className="font-display font-bold text-4xl md:text-5xl text-bone tabular-nums">
+              <span className="font-display font-bold text-3xl md:text-4xl text-bone tabular-nums">
                 {counterValues[0]}+
               </span>
               <span className="font-mono text-[10px] uppercase tracking-widest text-bone-dim mt-2">
@@ -277,7 +289,7 @@ export const About: React.FC = () => {
             </div>
 
             <div className="flex flex-col">
-              <span className="font-display font-bold text-4xl md:text-5xl text-bone tabular-nums">
+              <span className="font-display font-bold text-3xl md:text-4xl text-bone tabular-nums">
                 1–{counterValues[1]}
               </span>
               <span className="font-mono text-[10px] uppercase tracking-widest text-bone-dim mt-2">
@@ -286,7 +298,7 @@ export const About: React.FC = () => {
             </div>
 
             <div className="flex flex-col">
-              <span className="font-display font-bold text-4xl md:text-5xl text-bone tabular-nums">
+              <span className="font-display font-bold text-3xl md:text-4xl text-bone tabular-nums">
                 {counterValues[2]}+
               </span>
               <span className="font-mono text-[10px] uppercase tracking-widest text-bone-dim mt-2">
@@ -295,7 +307,7 @@ export const About: React.FC = () => {
             </div>
 
             <div className="flex flex-col">
-              <span className="font-display font-bold text-4xl md:text-5xl text-bone tabular-nums">
+              <span className="font-display font-bold text-3xl md:text-4xl text-bone tabular-nums">
                 {counterValues[3]}
               </span>
               <span className="font-mono text-[10px] uppercase tracking-widest text-bone-dim mt-2">
@@ -305,9 +317,9 @@ export const About: React.FC = () => {
           </div>
 
           {/* Quick Facts List */}
-          <div className="mt-6 pt-6 border-t border-bone-faint font-mono text-xs uppercase tracking-widest">
-            <div className="text-crimson font-medium mb-4">QUICK FACTS</div>
-            <div className="flex flex-col gap-3.5 text-bone-dim">
+          <div className="mt-4 pt-5 border-t border-bone-faint font-mono text-xs uppercase tracking-widest">
+            <div className="text-crimson font-medium mb-3">QUICK FACTS</div>
+            <div className="flex flex-col gap-2.5 text-bone-dim">
               {site.quickFacts.map((fact, idx) => (
                 <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-2 group">
                   <div className="flex items-baseline grow">

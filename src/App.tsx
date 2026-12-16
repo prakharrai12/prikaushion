@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { initLenis, getLenis } from './lib/lenis';
 import { Grain } from './components/Grain';
 import { CustomCursor } from './components/CustomCursor';
-import { InkTrail } from './components/InkTrail';
 import { ScrollProgress } from './components/ScrollProgress';
 import { BackgroundJourney } from './components/BackgroundJourney';
 import { Preloader } from './components/Preloader';
@@ -25,8 +24,11 @@ const CodersGoTo = React.lazy(() => import('./features/codersGoTo'));
 
 export const App: React.FC = () => {
   const [preloaderActive, setPreloaderActive] = useState(true);
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const isNotFound = pathname !== '/' && pathname !== '/index.html';
 
   useEffect(() => {
+    if (isNotFound) return;
     // Initialize Lenis Smooth Scroll
     const lenis = initLenis();
 
@@ -35,7 +37,7 @@ export const App: React.FC = () => {
     } else {
       lenis?.start();
     }
-  }, [preloaderActive]);
+  }, [preloaderActive, isNotFound]);
 
   const handlePreloaderComplete = () => {
     setPreloaderActive(false);
@@ -43,8 +45,32 @@ export const App: React.FC = () => {
     lenis?.start();
   };
 
+  if (isNotFound) {
+    return (
+      <div className="min-h-[100dvh] bg-ink text-bone flex items-center justify-center p-6 font-sans">
+        <main className="max-w-[520px] w-full rounded-md border border-bone-faint bg-obsidian p-8 shadow-2xl">
+          <p className="font-mono text-xs uppercase tracking-widest text-crimson font-medium">
+            ERROR 404 — PAGE NOT FOUND
+          </p>
+          <h1 className="font-display font-extrabold text-3xl md:text-4xl text-bone mt-3 mb-3">
+            Nothing lives at this address.
+          </h1>
+          <p className="text-base text-bone-dim leading-relaxed mb-6">
+            The page <code className="text-bone font-mono text-sm">{pathname}</code> doesn’t exist. Head back to the portfolio.
+          </p>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-pill bg-crimson text-ink font-mono text-xs uppercase tracking-widest font-semibold hover:bg-bone transition-colors duration-200"
+          >
+            ← Back to portfolio
+          </a>
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative min-h-screen bg-ink text-bone font-sans selection:bg-crimson selection:text-ink">
+    <div className="relative min-h-[100dvh] bg-ink text-bone font-sans selection:bg-crimson selection:text-ink">
       {/* Preloader Sequence */}
       {preloaderActive && <Preloader onComplete={handlePreloaderComplete} />}
 
@@ -56,9 +82,6 @@ export const App: React.FC = () => {
 
       {/* Custom Desktop Cursor */}
       <CustomCursor />
-
-      {/* Atmospheric Tactile Ink Trail (Section 10.7) */}
-      <InkTrail />
 
       {/* Skip to Main Content Link for Keyboard / Screen Reader Accessibility */}
       <a
@@ -78,67 +101,52 @@ export const App: React.FC = () => {
       <Nav />
 
       {/* Main Content Sections */}
-      <main id="main-content" className="relative z-10 w-full overflow-hidden">
+      <main id="main-content" className="relative z-10 w-full overflow-x-clip">
         {/* Section 01: Hero */}
         <Hero />
 
         {/* Section 02: Marquee Strip */}
         <Marquee />
 
-        {/* Section Bridge: Home -> About */}
+        {/* Section Bridge 1: Home -> About */}
         <SectionBridge nextSection="ABOUT ME" />
 
         {/* Section 03: About Me */}
         <About />
 
-        {/* Section Bridge: About -> Work */}
-        <SectionBridge nextSection="WORK & EXPERIENCE" />
-
         {/* Section 04: Work / Experience */}
         <Work />
 
-        {/* Section Bridge: Work -> Projects */}
+        {/* Section Bridge 2: Work -> Projects */}
         <SectionBridge nextSection="SELECTED WORK" />
 
         {/* Section 05: Projects */}
         <Projects />
 
-        {/* Section Bridge: Projects -> Services */}
-        <SectionBridge nextSection="PRIKAUSHION STUDIO" />
-
         {/* Section 06: Services */}
         <Services />
 
-        {/* Section Bridge: Services -> Toolkit */}
-        <SectionBridge nextSection="TOOLKIT" />
-
-        {/* Section 05: Toolkit / Skills */}
+        {/* Section 07: Toolkit / Skills */}
         <Toolkit />
 
-        {/* Section Bridge: Toolkit -> The Coder's Go-To */}
+        {/* Section Bridge 3: Toolkit -> The Coder's Go-To */}
         <SectionBridge nextSection="THE CODER'S GO-TO" />
 
-        {/* Section 06: The Coder's Go-To */}
-        <React.Suspense fallback={<div className="min-h-[60vh]" />}>
+        {/* Section 08: The Coder's Go-To */}
+        <React.Suspense fallback={<div className="min-h-[40vh]" />}>
           <CodersGoTo />
         </React.Suspense>
 
-        {/* Section Bridge: The Coder's Go-To -> Education */}
-        <SectionBridge nextSection="EDUCATION & CLUBS" />
-
-        {/* Section 07: Education */}
+        {/* Section 09: Education */}
         <Education />
 
-        {/* Section Bridge: Education -> Socials */}
-        <SectionBridge nextSection="SOCIALS" />
-
-        {/* Section 09: Socials */}
+        {/* Section 10: Socials */}
         <Socials />
 
-        {/* Section Bridge: Socials -> Contact */}
+        {/* Section Bridge 4: Socials -> Contact */}
         <SectionBridge nextSection="CONTACT" />
 
-        {/* Section 10: Contact (Inversion to Cream Paper) */}
+        {/* Section 11: Contact (Inversion to Cream Paper) */}
         <Contact />
       </main>
 

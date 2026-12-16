@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger } from '../lib/gsap';
+import { isReducedMotion } from '../lib/utils';
 
 interface SectionBridgeProps {
   nextSection: string;
@@ -14,6 +15,11 @@ export const SectionBridge: React.FC<SectionBridgeProps> = ({ nextSection }) => 
 
     const path = pathRef.current;
     const length = path.getTotalLength();
+
+    if (isReducedMotion()) {
+      gsap.set(path, { strokeDasharray: length, strokeDashoffset: 0 });
+      return;
+    }
 
     gsap.set(path, {
       strokeDasharray: length,
@@ -42,7 +48,7 @@ export const SectionBridge: React.FC<SectionBridgeProps> = ({ nextSection }) => 
     <div
       ref={bridgeRef}
       data-intentional-mask="true"
-      className="relative w-full h-[18vh] min-h-[120px] flex items-center overflow-hidden pointer-events-none select-none my-space-6 md:my-space-8"
+      className="relative w-full h-[72px] min-h-[72px] flex items-center overflow-hidden pointer-events-none select-none my-2"
       aria-hidden="true"
     >
       {/* Self-drawing Thin Crimson Orbit Arc echoing logo swoosh */}
@@ -69,7 +75,7 @@ export const SectionBridge: React.FC<SectionBridgeProps> = ({ nextSection }) => 
               <svg viewBox="0 0 100 100" fill="#E01B24" className="w-3.5 h-3.5 shrink-0 opacity-70">
                 <path d="M50 0 C50 32 68 50 100 50 C68 50 50 68 50 100 C50 68 32 50 0 50 C32 50 50 32 50 0 Z" />
               </svg>
-              <span className="font-mono text-xs uppercase tracking-[0.24em] text-bone/35 hover:text-bone transition-colors">
+              <span className="font-mono text-xs uppercase tracking-[0.24em] text-bone/70 hover:text-bone transition-colors">
                 {item}
               </span>
             </div>
@@ -81,7 +87,7 @@ export const SectionBridge: React.FC<SectionBridgeProps> = ({ nextSection }) => 
               <svg viewBox="0 0 100 100" fill="#E01B24" className="w-3.5 h-3.5 shrink-0 opacity-70">
                 <path d="M50 0 C50 32 68 50 100 50 C68 50 50 68 50 100 C50 68 32 50 0 50 C32 50 50 32 50 0 Z" />
               </svg>
-              <span className="font-mono text-xs uppercase tracking-[0.24em] text-bone/35 hover:text-bone transition-colors">
+              <span className="font-mono text-xs uppercase tracking-[0.24em] text-bone/70 hover:text-bone transition-colors">
                 {item}
               </span>
             </div>

@@ -33,27 +33,28 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
     setUiState,
   } = usePlayer();
 
-  const [liftOffset, setLiftOffset] = useState(0);
+  const [isScrolling, setIsScrolling] = useState(false);
   const progressLineRef = useRef<HTMLDivElement>(null);
 
-  // Footer avoidance
+  // Auto-hide while scrolling
   useEffect(() => {
+    let scrollIdleTimer: number | null = null;
+
     const handleScroll = () => {
-      const footer = document.querySelector('footer') || document.getElementById('footer');
-      if (!footer) return;
-      const rect = footer.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      if (rect.top < windowHeight) {
-        const overlap = Math.max(0, windowHeight - rect.top);
-        setLiftOffset(Math.min(overlap + 16, 56));
+      if (window.scrollY > 40) {
+        setIsScrolling(true);
+        if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = window.setTimeout(() => setIsScrolling(false), 650);
       } else {
-        setLiftOffset(0);
+        setIsScrolling(false);
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
+    };
   }, []);
 
   // Hide on Esc key
@@ -136,9 +137,11 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`fixed z-[85] transition-all duration-300 pointer-events-auto select-none ${className}`}
+      className={`fixed z-[85] transition-[transform,opacity] duration-200 select-none ${
+        isScrolling ? 'translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'
+      } ${className}`}
       style={{
-        bottom: `calc(max(12px, env(safe-area-inset-bottom)) + ${liftOffset}px)`,
+        bottom: 'max(12px, env(safe-area-inset-bottom))',
         left: 'max(12px, env(safe-area-inset-left))',
       }}
     >
@@ -208,7 +211,7 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
             onClick={toggle}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             disabled={!hasAudio}
-            className={`shrink-0 aspect-square w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#E01B24] ${
+            className={`shrink-0 aspect-square w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-full flex items-center justify-center transition-[background-color,color,transform,opacity] duration-200 focus:outline-none focus:ring-2 focus:ring-[#E01B24] ${
               !hasAudio
                 ? 'opacity-35 cursor-not-allowed bg-[#F4EFE4]/40 text-[#0A0A0B]'
                 : 'bg-[#F4EFE4] text-[#0A0A0B] hover:bg-[#E01B24] hover:text-[#F4EFE4] hover:scale-105 active:scale-95 shadow-md'
@@ -263,12 +266,12 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
         <div
           ref={progressLineRef}
           onMouseDown={handleProgressMouseDown}
-          className="absolute bottom-0 left-0 right-0 h-1 sm:h-1.5 hover:h-2 bg-[#F4EFE4]/15 cursor-pointer transition-all duration-150"
+          className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#F4EFE4]/15 cursor-pointer transition-opacity duration-200"
           title={`Progress: ${Math.floor(currentTime)}s / ${Math.floor(duration)}s`}
         >
           <div
-            className="h-full bg-[#E01B24] transition-all duration-100"
-            style={{ width: `${progress * 100}%` }}
+            className="h-full w-full origin-left bg-[#E01B24] transition-transform duration-100"
+            style={{ transform: `scaleX(${progress})` }}
           />
         </div>
       </div>

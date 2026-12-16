@@ -268,8 +268,8 @@ export const Immersive: React.FC = () => {
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={`relative py-1.5 px-3 transition-colors ${
-              activeTab === tab ? 'text-[#F4EFE4] font-bold' : 'text-[#F4EFE4]/50'
+            className={`relative min-h-[44px] py-2 px-3 transition-colors ${
+              activeTab === tab ? 'text-[#F4EFE4] font-bold' : 'text-[#F4EFE4]/75'
             }`}
           >
             {tab}

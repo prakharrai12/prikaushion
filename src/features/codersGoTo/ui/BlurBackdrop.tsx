@@ -59,7 +59,7 @@ export const BlurBackdrop: React.FC<BlurBackdropProps> = ({
       {/* 1. Deep Blown-Out Art Layer */}
       {coverSrc ? (
         <div
-          className="absolute -inset-10 bg-cover bg-center scale-150 filter blur-[64px] brightness-[0.45] saturate-[1.35] transition-all duration-1000 ease-out"
+          className="absolute -inset-10 bg-cover bg-center scale-150 filter blur-[64px] brightness-[0.45] saturate-[1.35] transition-opacity duration-700 ease-out"
           style={{ backgroundImage: `url(${coverSrc})` }}
         />
       ) : (

@@ -3,6 +3,8 @@ import { Container } from '../components/Container';
 import { MagneticButton } from '../components/MagneticButton';
 import { scrollToTarget } from '../lib/lenis';
 import { gsap } from '../lib/gsap';
+import { DUR, EASE } from '../lib/ease';
+import { isReducedMotion as checkReducedMotion } from '../lib/utils';
 import { site } from '../config/site';
 
 export const Footer: React.FC = () => {
@@ -64,10 +66,11 @@ export const Footer: React.FC = () => {
 
   // Piano letter hover on giant wordmark
   const handleLetterHover = (e: React.SyntheticEvent<HTMLSpanElement>) => {
+    if (checkReducedMotion()) return;
     gsap.to(e.currentTarget, {
-      y: '-2vw',
-      duration: 0.35,
-      ease: 'power3.out',
+      y: '-1.5vw',
+      duration: DUR.hover,
+      ease: EASE.out,
       yoyo: true,
       repeat: 1,
     });
@@ -78,6 +81,7 @@ export const Footer: React.FC = () => {
     setShowToast(true);
     setTimeout(() => setShowToast(false), 3200);
 
+    if (checkReducedMotion()) return;
     const container = burstContainerRef.current;
     if (!container) return;
 
@@ -111,8 +115,8 @@ export const Footer: React.FC = () => {
           scale: 1.2,
           opacity: 0,
           rotate: 180,
-          duration: 0.9,
-          ease: 'power2.out',
+          duration: DUR.reveal,
+          ease: EASE.out,
           onComplete: () => {
             sparkle.remove();
           },
@@ -127,13 +131,13 @@ export const Footer: React.FC = () => {
     <footer
       id="footer"
       data-bg="ink"
-      className="relative w-full pt-20 pb-12 bg-ink border-t border-bone-faint text-bone overflow-hidden select-none"
+      className="relative w-full pt-14 pb-28 sm:pb-24 bg-ink border-t border-bone-faint text-bone overflow-hidden select-none"
     >
       <div ref={burstContainerRef} />
 
       {/* Easter Egg Toast */}
       <div
-        className={`fixed bottom-10 right-10 z-[110] px-4 py-2.5 bg-charcoal border border-crimson rounded-md shadow-2xl font-mono text-xs uppercase tracking-widest text-crimson flex items-center gap-2 transition-all duration-300 pointer-events-none ${
+        className={`fixed bottom-10 right-10 z-[110] px-4 py-2.5 bg-charcoal border border-crimson rounded-md shadow-2xl font-mono text-xs uppercase tracking-widest text-crimson flex items-center gap-2 transition-[opacity,transform] duration-200 pointer-events-none ${
           showToast ? 'opacity-100 translate-y-0 visible' : 'opacity-0 translate-y-4 invisible'
         }`}
       >
@@ -152,7 +156,7 @@ export const Footer: React.FC = () => {
             <a href="#projects" onClick={(e) => { e.preventDefault(); scrollToTarget('#projects'); }} className="hover:text-bone py-2 touch-expand">Projects</a>
             <a href="#services" onClick={(e) => { e.preventDefault(); scrollToTarget('#services'); }} className="hover:text-bone py-2 touch-expand">Services</a>
             <a href="#contact" onClick={(e) => { e.preventDefault(); scrollToTarget('#contact'); }} className="hover:text-bone py-2 touch-expand">Contact</a>
-            <span className="text-bone/20 hidden sm:inline">|</span>
+            <span className="text-bone/45 hidden sm:inline" aria-hidden="true">|</span>
             <a href={site.socials.github.url} target="_blank" rel="noopener noreferrer" className="hover:text-crimson py-2 touch-expand">GitHub ↗</a>
             <a href={site.socials.linkedin.url} target="_blank" rel="noopener noreferrer" className="hover:text-crimson py-2 touch-expand">LinkedIn ↗</a>
             <a href={site.socials.instagram.url} target="_blank" rel="noopener noreferrer" className="hover:text-crimson py-2 touch-expand">Instagram ↗</a>
@@ -173,7 +177,7 @@ export const Footer: React.FC = () => {
           ref={wordmarkRef}
           className="my-10 md:my-14 flex items-center justify-between w-full overflow-hidden text-center cursor-default"
         >
-          <div className="flex w-full items-baseline justify-between font-display font-extrabold text-[clamp(1.5rem,8.5vw,18rem)] leading-none tracking-[-0.04em] text-bone flex-nowrap">
+          <div className="flex w-full items-baseline justify-between font-display font-extrabold text-[clamp(1.5rem,7.2vw,9.5rem)] leading-none tracking-[-0.04em] text-bone flex-nowrap py-2">
             {letters.map((char, idx) => {
               const isK = idx === 3;
               return (
@@ -216,7 +220,7 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={toggleReducedMotion}
-              className="px-3 py-1.5 rounded-pill border border-bone-faint hover:border-crimson text-bone-dim hover:text-bone transition-colors flex items-center gap-2 min-h-[36px] touch-expand"
+              className="px-3 py-1.5 rounded-pill border border-bone-faint hover:border-crimson text-bone-dim hover:text-bone transition-colors flex items-center gap-2 min-h-[44px] touch-expand"
               aria-pressed={isReducedMotion}
               title="Toggle animations and motion"
             >

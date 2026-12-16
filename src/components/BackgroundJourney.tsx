@@ -127,13 +127,15 @@ export const BackgroundJourney: React.FC = () => {
         className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-out"
       />
 
-      {/* Atmospheric Drifting Ambient Glow */}
+      {/* Atmospheric Drifting Ambient Glow (radial gradient, zero blur filter) */}
       <div
         ref={glowRef}
-        className="absolute w-[60vw] h-[60vw] max-w-[900px] max-h-[900px] rounded-full blur-[140px] opacity-[0.16] bg-crimson transition-all duration-1000 ease-out -translate-x-1/2 -translate-y-1/2"
+        className="absolute w-[60vw] h-[60vw] max-w-[900px] max-h-[900px] rounded-full pointer-events-none transition-[left,top,opacity] duration-1000 ease-out -translate-x-1/2 -translate-y-1/2"
         style={{
           left: 'var(--glow-x, 70%)',
           top: 'var(--glow-y, 10%)',
+          background:
+            'radial-gradient(circle, rgba(224, 27, 36, 0.16) 0%, rgba(224, 27, 36, 0.05) 42%, transparent 72%)',
         }}
       />
     </div>
