@@ -13,7 +13,7 @@ export const site = {
     instagram: { label: "Instagram", handle: "@prakhareverie", url: "https://www.instagram.com/prakhareverie/" },
     email: { label: "Email", handle: "prikaushionv@gmail.com", url: "mailto:prikaushionv@gmail.com" },
   },
-  resumeUrl: "TODO_RESUME_PDF",
+  resumeUrl: "/Prakhar_Rai_Resume.pdf",
   stats: [
     { number: "10+", label: "PROJECTS SHIPPED" },
     { number: "1–8", label: "GRADES TAUGHT" },
