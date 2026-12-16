@@ -20,29 +20,7 @@ export const Launcher: React.FC<LauncherProps> = ({ className = '' }) => {
 
   const [isHovered, setIsHovered] = useState(false);
   const [showTip, setShowTip] = useState(false);
-  const [isScrolling, setIsScrolling] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
-
-  // Auto-hide while actively scrolling so text/buttons are never obscured
-  useEffect(() => {
-    let scrollIdleTimer: number | null = null;
-
-    const handleScroll = () => {
-      if (window.scrollY > 40) {
-        setIsScrolling(true);
-        if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
-        scrollIdleTimer = window.setTimeout(() => setIsScrolling(false), 650);
-      } else {
-        setIsScrolling(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
-    };
-  }, []);
 
   // First-visit tip hint (after 8s, once per browser)
   useEffect(() => {
@@ -87,9 +65,7 @@ export const Launcher: React.FC<LauncherProps> = ({ className = '' }) => {
 
   return (
     <div
-      className={`fixed z-[85] transition-[transform,opacity] duration-200 ${
-        isScrolling && !isHovered ? 'translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'
-      } ${className}`}
+      className={`fixed z-[85] transition-transform duration-200 pointer-events-auto ${className}`}
       style={{
         bottom: 'max(16px, env(safe-area-inset-bottom))',
         left: 'max(16px, env(safe-area-inset-left))',

@@ -49,6 +49,27 @@ export default {
         wide: "0.08em",
         widest: "0.18em",
       },
+      transitionDuration: {
+        '400': '400ms',
+        '700': '700ms',
+      },
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      keyframes: {
+        fadeIn: {
+          from: { opacity: '0', transform: 'translateY(4px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        slideLeft: {
+          from: { opacity: '0', transform: 'translateX(24px)' },
+          to: { opacity: '1', transform: 'translateX(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'slide-left': 'slideLeft 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+      },
       spacing: {
         'space-1': 'var(--space-1)',
         'space-2': 'var(--space-2)',

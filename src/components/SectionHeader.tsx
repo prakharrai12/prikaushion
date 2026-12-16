@@ -226,7 +226,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {/* Sticky Mini Header for long sections */}
       {stickyMini && (
         <div
-          className={`fixed top-[84px] left-[max(var(--gutter),calc((100vw-var(--container-max))/2+var(--gutter)))] z-30 flex items-center gap-2.5 px-3 py-1.5 rounded-pill bg-obsidian/90 backdrop-blur-md border border-bone-faint font-mono text-[11px] uppercase tracking-widest text-bone shadow-2xl transition-[opacity,transform] duration-300 ${
+          className={`hidden md:flex fixed top-[84px] left-[max(var(--gutter),calc((100vw-var(--container-max))/2+var(--gutter)))] z-30 items-center gap-2.5 px-3 py-1.5 rounded-pill bg-obsidian/90 backdrop-blur-md border border-bone-faint font-mono text-[11px] uppercase tracking-widest text-bone shadow-2xl transition-[opacity,transform] duration-200 ${
             showStickyMini ? 'opacity-100 translate-y-0 visible pointer-events-auto' : 'opacity-0 -translate-y-2 invisible pointer-events-none'
           }`}
           aria-hidden="true"

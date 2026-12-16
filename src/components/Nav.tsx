@@ -208,6 +208,7 @@ export const Nav: React.FC = () => {
       {/* Full-screen Mobile Menu Overlay */}
       <div
         aria-hidden={!isMobileMenuOpen}
+        data-lenis-prevent
         className={`fixed inset-0 h-[100dvh] z-[75] bg-ink flex flex-col justify-between p-6 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:hidden transition-[opacity,transform] duration-400 ease-out ${
           isMobileMenuOpen ? 'opacity-100 pointer-events-auto visible' : 'opacity-0 pointer-events-none invisible -translate-y-4'
         }`}

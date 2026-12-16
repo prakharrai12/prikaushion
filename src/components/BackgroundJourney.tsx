@@ -117,14 +117,14 @@ export const BackgroundJourney: React.FC = () => {
       {/* Base Layer A */}
       <div
         ref={layerARef}
-        className="absolute inset-0 transition-opacity duration-700 ease-out"
+        className="absolute inset-0"
         style={{ background: GRADIENTS['grad-void'] }}
       />
 
-      {/* Cross-fade Layer B */}
+      {/* Cross-fade Layer B (opacity driven directly by GSAP ScrollTrigger scrub) */}
       <div
         ref={layerBRef}
-        className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-out"
+        className="absolute inset-0 opacity-0"
       />
 
       {/* Atmospheric Drifting Ambient Glow (radial gradient, zero blur filter) */}

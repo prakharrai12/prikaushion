@@ -156,12 +156,14 @@ export const Work: React.FC = () => {
               {/* Right Column (Cols 4-12): Role, Org, Description, Tags */}
               <div className="md:col-span-8 flex flex-col">
                 <div className="overflow-hidden">
-                  <h3
-                    className={`row-role font-display font-extrabold text-xl md:text-2xl text-bone transition-transform duration-200 ${
-                      isHovered ? 'translate-x-2 text-crimson-glow' : 'translate-x-0'
-                    }`}
-                  >
-                    {exp.role}
+                  <h3 className="row-role font-display font-extrabold text-xl md:text-2xl text-bone">
+                    <span
+                      className={`inline-block transition-[transform,color] duration-200 ${
+                        isHovered ? 'translate-x-2 text-crimson-glow' : 'translate-x-0'
+                      }`}
+                    >
+                      {exp.role}
+                    </span>
                   </h3>
                 </div>
 

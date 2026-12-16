@@ -23,6 +23,22 @@ export function initLenis(): Lenis | null {
     listenersBound = true;
     window.addEventListener("load", () => scheduleScrollTriggerRefresh(50), { passive: true });
     window.addEventListener("orientationchange", () => scheduleScrollTriggerRefresh(150), { passive: true });
+    window.addEventListener(
+      "resize",
+      () => {
+        lenisInstance?.resize();
+        scheduleScrollTriggerRefresh(140);
+      },
+      { passive: true }
+    );
+    window.visualViewport?.addEventListener(
+      "resize",
+      () => {
+        lenisInstance?.resize();
+        scheduleScrollTriggerRefresh(140);
+      },
+      { passive: true }
+    );
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => scheduleScrollTriggerRefresh(50)).catch(() => {});

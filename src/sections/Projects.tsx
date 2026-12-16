@@ -30,38 +30,48 @@ export const Projects: React.FC = () => {
     return true;
   });
 
-  // Sticky Stack Animation for Tier A (Desktop >= 900px, transform & opacity only)
+  // Sticky Stack Animation for Tier A (Desktop >= 1024px, reactive to maximize/minimize/resize)
   useEffect(() => {
-    if (!stickyStackRef.current || window.innerWidth < 900 || isReducedMotion()) return;
+    const stack = stickyStackRef.current;
+    if (!stack || isReducedMotion()) return;
 
-    const cards = stickyStackRef.current.querySelectorAll<HTMLElement>('.sticky-project-card');
-    cards.forEach((card, i) => {
-      if (i === cards.length - 1) return;
+    const mm = gsap.matchMedia();
 
-      ScrollTrigger.create({
-        trigger: cards[i + 1],
-        start: 'top 75%',
-        end: 'top 12%',
-        scrub: 1,
-        onUpdate: (self) => {
-          const scale = 1 - self.progress * 0.05;
-          const opacity = 1 - self.progress * 0.35;
-          const yOffset = -self.progress * 24;
-          gsap.set(card, {
-            scale,
-            opacity,
-            y: yOffset,
-          });
-        },
+    mm.add('(min-width: 1024px)', () => {
+      const cards = stack.querySelectorAll<HTMLElement>('.sticky-project-card');
+      const triggers: ScrollTrigger[] = [];
+
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return;
+
+        const st = ScrollTrigger.create({
+          trigger: cards[i + 1],
+          start: 'top 75%',
+          end: 'top 12%',
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const scale = 1 - self.progress * 0.05;
+            const opacity = 1 - self.progress * 0.35;
+            const yOffset = -self.progress * 24;
+            gsap.set(card, {
+              scale,
+              opacity,
+              y: yOffset,
+            });
+          },
+        });
+        triggers.push(st);
       });
+
+      return () => {
+        triggers.forEach((t) => t.kill());
+        gsap.set(cards, { clearProps: 'transform,opacity' });
+      };
     });
 
     return () => {
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger && stickyStackRef.current?.contains(t.trigger as Node)) {
-          t.kill();
-        }
-      });
+      mm.revert();
     };
   }, []);
 

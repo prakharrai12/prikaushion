@@ -176,10 +176,11 @@ export const Immersive: React.FC = () => {
   return (
     <div
       ref={containerRef}
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label="Now playing music player"
-      className="fixed inset-0 z-[89] flex flex-col text-[#F4EFE4] select-none overflow-hidden cgt-root"
+      className="fixed inset-0 h-[100dvh] z-[89] flex flex-col text-[#F4EFE4] select-none overflow-hidden cgt-root"
     >
       {/* Dynamic blurred art background with dark ink veil */}
       <BlurBackdrop
@@ -188,7 +189,7 @@ export const Immersive: React.FC = () => {
       />
 
       {/* TOP BAR (72px) */}
-      <header className="relative z-20 h-16 md:h-18 px-4 md:px-8 flex items-center justify-between border-b border-[#F4EFE4]/10 bg-[#0A0A0B]/40 backdrop-blur-md shrink-0">
+      <header className="relative z-20 h-16 md:h-[72px] px-4 md:px-8 flex items-center justify-between border-b border-[#F4EFE4]/10 bg-[#0A0A0B]/40 backdrop-blur-md shrink-0">
         {/* Left: Collapse button */}
         <button
           type="button"
@@ -281,9 +282,12 @@ export const Immersive: React.FC = () => {
       </div>
 
       {/* MAIN CONTENT AREA */}
-      <div className="relative z-10 flex-1 overflow-y-auto cgt-custom-scroll p-4 md:p-8 lg:p-12">
-        {/* DESKTOP 12-COL GRID (>= 1100px) */}
-        <div className="hidden lg:grid grid-cols-12 gap-8 xl:gap-12 max-w-7xl mx-auto items-center min-h-[calc(100svh-160px)]">
+      <div
+        data-lenis-prevent
+        className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain cgt-custom-scroll p-4 md:p-8 lg:p-10 touch-pan-y"
+      >
+        {/* DESKTOP 12-COL GRID (>= 1024px) */}
+        <div className="hidden lg:grid grid-cols-12 gap-8 xl:gap-12 max-w-7xl mx-auto items-center min-h-[calc(100dvh-152px)]">
           {/* LEFT 5 COLS: Art + Meta + Controls */}
           <div className="col-span-5 flex flex-col justify-center">
             {/* Album Art with Mouse Tilt */}
@@ -395,7 +399,7 @@ export const Immersive: React.FC = () => {
           </div>
 
           {/* RIGHT 7 COLS: Glass Lyrics Panel */}
-          <div className="col-span-7 h-[680px]">
+          <div className="col-span-7 h-[min(640px,calc(100dvh-152px))] min-h-[340px]">
             <LyricsPanel
               track={currentTrack}
               currentTime={currentTime}
@@ -406,8 +410,8 @@ export const Immersive: React.FC = () => {
           </div>
         </div>
 
-        {/* MOBILE / TABLET TABBED VIEW (< 1100px) */}
-        <div className="lg:hidden flex flex-col justify-center min-h-[calc(100svh-180px)]">
+        {/* MOBILE / TABLET TABBED VIEW (< 1024px) */}
+        <div className="lg:hidden flex flex-col justify-center min-h-[calc(100dvh-180px)]">
           {activeTab === 'player' && (
             <div className="max-w-md mx-auto w-full flex flex-col items-center">
               {/* Album Art */}
@@ -470,7 +474,7 @@ export const Immersive: React.FC = () => {
           )}
 
           {activeTab === 'lyrics' && (
-            <div className="h-[calc(100svh-220px)] flex flex-col">
+            <div className="h-[calc(100dvh-210px)] min-h-[300px] flex flex-col">
               <LyricsPanel
                 track={currentTrack}
                 currentTime={currentTime}
@@ -517,24 +521,31 @@ export const Immersive: React.FC = () => {
 
       {/* DESKTOP SLIDE-IN QUEUE DRAWER */}
       {showQueueDrawer && (
-        <div className="hidden md:block absolute top-18 right-0 bottom-0 w-96 cgt-glass border-l border-[#F4EFE4]/15 z-30 shadow-2xl p-6 overflow-y-auto cgt-custom-scroll animate-slide-left">
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F4EFE4]/10">
-            <h3 className="font-display font-bold text-lg text-[#F4EFE4]">Playback Queue</h3>
-            <button
-              type="button"
-              onClick={() => setShowQueueDrawer(false)}
-              className="p-1 rounded-full text-[#F4EFE4]/60 hover:text-[#F4EFE4]"
-              aria-label="Close queue"
+        <div className="hidden md:block absolute top-16 md:top-[72px] right-0 bottom-0 w-96 z-30 shadow-2xl animate-slide-left">
+          <div className="cgt-glass w-full h-full rounded-none border-0 border-l border-[#F4EFE4]/15 flex flex-col p-6">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F4EFE4]/10 shrink-0">
+              <h3 className="font-display font-bold text-lg text-[#F4EFE4]">Playback Queue</h3>
+              <button
+                type="button"
+                onClick={() => setShowQueueDrawer(false)}
+                className="p-2 rounded-full text-[#F4EFE4]/70 hover:text-[#F4EFE4]"
+                aria-label="Close queue"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain cgt-custom-scroll pr-1 touch-pan-y"
             >
-              <X className="w-4 h-4" />
-            </button>
+              <QueueList
+                tracks={tracks}
+                playingIndex={playingIndex}
+                isPlaying={isPlaying}
+                onSelectTrack={(i) => playTrack(i)}
+              />
+            </div>
           </div>
-          <QueueList
-            tracks={tracks}
-            playingIndex={playingIndex}
-            isPlaying={isPlaying}
-            onSelectTrack={(i) => playTrack(i)}
-          />
         </div>
       )}
 

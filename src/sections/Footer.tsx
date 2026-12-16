@@ -186,7 +186,7 @@ export const Footer: React.FC = () => {
                   onMouseEnter={handleLetterHover}
                   onTouchStart={isK ? handleKClick : handleLetterHover}
                   onClick={isK ? handleKClick : undefined}
-                  className={`inline-block transition-transform duration-200 will-change-transform ${
+                  className={`inline-block transition-colors duration-200 will-change-transform ${
                     isK
                       ? 'text-crimson cursor-pointer hover:scale-110 active:scale-95'
                       : 'hover:text-bone/80'

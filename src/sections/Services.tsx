@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Container } from '../components/Container';
 import { SectionHeader } from '../components/SectionHeader';
 import { MagneticButton } from '../components/MagneticButton';
-import { scrollToTarget } from '../lib/lenis';
+import { scrollToTarget, scheduleScrollTriggerRefresh } from '../lib/lenis';
 import { gsap } from '../lib/gsap';
 import { isReducedMotion } from '../lib/utils';
 
@@ -53,35 +53,50 @@ export const Services: React.FC = () => {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    if (!pinWrapperRef.current || !trackRef.current || window.innerWidth < 1024 || isReducedMotion()) return;
-
-    const track = trackRef.current;
     const pinWrapper = pinWrapperRef.current;
+    const track = trackRef.current;
+    if (!pinWrapper || !track || isReducedMotion()) return;
 
-    const getScrollAmount = () => Math.max(0, track.scrollWidth - pinWrapper.clientWidth);
+    const mm = gsap.matchMedia();
 
-    const tween = gsap.to(track, {
-      x: () => -getScrollAmount(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: pinWrapper,
-        start: 'top 96px',
-        end: () => `+=${Math.round(getScrollAmount() * 0.72)}`,
-        pin: true,
-        scrub: 0.8,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          setScrollProgress(self.progress);
-          const active = Math.min(4, Math.floor(self.progress * 4) + 1);
-          setCurrentPanelIdx(active);
+    mm.add('(min-width: 1024px)', () => {
+      const getScrollAmount = () => Math.max(0, track.scrollWidth - pinWrapper.clientWidth);
+
+      const tween = gsap.to(track, {
+        x: () => -getScrollAmount(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: pinWrapper,
+          start: 'top 96px',
+          end: () => `+=${Math.round(getScrollAmount() * 0.72)}`,
+          pin: true,
+          scrub: 0.8,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            setScrollProgress(self.progress);
+            const active = Math.min(4, Math.floor(self.progress * 4) + 1);
+            setCurrentPanelIdx(active);
+          },
         },
-      },
+      });
+
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(track, { clearProps: 'transform' });
+      };
     });
 
+    const ro = new ResizeObserver(() => {
+      scheduleScrollTriggerRefresh(120);
+    });
+    ro.observe(pinWrapper);
+    ro.observe(track);
+
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      ro.disconnect();
+      mm.revert();
     };
   }, []);
 

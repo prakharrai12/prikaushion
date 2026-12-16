@@ -248,6 +248,9 @@ export const Hero: React.FC = () => {
 
     const onResize = () => measurePositions();
     window.addEventListener('resize', onResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true });
+    const ro = container ? new ResizeObserver(onResize) : null;
+    if (container && ro) ro.observe(container);
     document.addEventListener('visibilitychange', syncAnimations);
     if (document.fonts?.ready) {
       document.fonts.ready.then(measurePositions).catch(() => {});
@@ -281,8 +284,10 @@ export const Hero: React.FC = () => {
 
     return () => {
       observer.disconnect();
+      ro?.disconnect();
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', syncAnimations);
       if (tickerAttached) gsap.ticker.remove(renderGlow);
       kSwayTween?.kill();
@@ -387,7 +392,7 @@ export const Hero: React.FC = () => {
         ref={theKRef}
         onClick={handleKClick}
         data-cursor="view"
-        className="absolute right-[-6vw] top-[14vh] md:top-[12vh] w-[36vw] max-w-[480px] cursor-pointer z-10 select-none will-change-transform opacity-90 transition-transform duration-200"
+        className="absolute right-[-6vw] top-[14vh] md:top-[12vh] w-[36vw] max-w-[480px] cursor-pointer z-10 select-none will-change-transform opacity-90"
         style={{ perspective: 1200 }}
         title="Click the starburst"
         aria-label="Interactive prikaushion K starburst"

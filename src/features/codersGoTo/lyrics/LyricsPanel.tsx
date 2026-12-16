@@ -105,7 +105,7 @@ export const LyricsPanel: React.FC<LyricsPanelProps> = ({
 
   return (
     <div
-      className={`cgt-glass relative w-full h-full flex flex-col p-6 md:p-8 select-none ${className}`}
+      className={`cgt-glass relative w-full h-full min-h-0 flex flex-col p-6 md:p-8 select-none ${className}`}
       data-lenis-prevent
     >
       {/* Top Header Badge */}
@@ -135,9 +135,10 @@ export const LyricsPanel: React.FC<LyricsPanelProps> = ({
       {/* Main Content Area */}
       <div
         ref={containerRef}
+        data-lenis-prevent
         onWheel={handleUserScroll}
         onTouchMove={handleUserScroll}
-        className="relative grow overflow-y-auto overscroll-contain py-8 pr-2 focus:outline-none"
+        className="relative grow min-h-0 overflow-y-auto overscroll-contain cgt-custom-scroll py-8 pr-2 focus:outline-none touch-pan-y"
         style={{
           maskImage:
             'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',

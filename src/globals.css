@@ -50,8 +50,8 @@
   --space-10: 112px;
   --space-11: 128px;
   --section-y: clamp(56px, 7vw, 112px);
-  --gutter: clamp(24px, 5vw, 64px);
-  --container-max: 1280px;
+  --gutter: clamp(20px, 4.5vw, 64px);
+  --container-max: clamp(320px, 88vw, 1600px);
 
   /* Fluid Typography Scale (Premium, Tighter, Short-Viewport Safe) */
   --fs-mega: clamp(2.6rem, min(8.6vw, 13.5svh), 9.5rem);

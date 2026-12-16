@@ -162,7 +162,7 @@ export const About: React.FC = () => {
             <div className="relative">
             {/* Echo Frame offset 14px outside with 1px bone border at 18% opacity */}
             <div
-              className="absolute -inset-3.5 rounded-t-[999px] rounded-b-none border border-bone/18 pointer-events-none"
+              className="absolute -inset-3.5 rounded-t-[999px] rounded-b-none border border-bone/20 pointer-events-none"
               aria-hidden="true"
             />
 
@@ -172,7 +172,7 @@ export const About: React.FC = () => {
               onMouseMove={handlePortraitMouseMove}
               onMouseLeave={handlePortraitMouseLeave}
               data-cursor="view"
-              className="relative w-full aspect-[4/5] rounded-t-[999px] rounded-b-none overflow-hidden bg-charcoal border border-bone-faint shadow-2xl group transition-transform duration-300 will-change-transform"
+              className="relative w-full aspect-[4/5] rounded-t-[999px] rounded-b-none overflow-hidden bg-charcoal border border-bone-faint shadow-2xl group will-change-transform"
               style={{ perspective: 1000 }}
             >
               <img

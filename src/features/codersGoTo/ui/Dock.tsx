@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Play,
   Pause,
@@ -33,29 +33,7 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
     setUiState,
   } = usePlayer();
 
-  const [isScrolling, setIsScrolling] = useState(false);
   const progressLineRef = useRef<HTMLDivElement>(null);
-
-  // Auto-hide while scrolling
-  useEffect(() => {
-    let scrollIdleTimer: number | null = null;
-
-    const handleScroll = () => {
-      if (window.scrollY > 40) {
-        setIsScrolling(true);
-        if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
-        scrollIdleTimer = window.setTimeout(() => setIsScrolling(false), 650);
-      } else {
-        setIsScrolling(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (scrollIdleTimer !== null) window.clearTimeout(scrollIdleTimer);
-    };
-  }, []);
 
   // Hide on Esc key
   useEffect(() => {
@@ -137,9 +115,7 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`fixed z-[85] transition-[transform,opacity] duration-200 select-none ${
-        isScrolling ? 'translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'
-      } ${className}`}
+      className={`fixed z-[85] transition-[transform,opacity] duration-200 select-none pointer-events-auto ${className}`}
       style={{
         bottom: 'max(12px, env(safe-area-inset-bottom))',
         left: 'max(12px, env(safe-area-inset-left))',
@@ -258,7 +234,7 @@ export const Dock: React.FC<DockProps> = ({ className = '' }) => {
             title="Minimize to launcher"
             className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[#F4EFE4]/60 hover:text-[#F4EFE4] hover:bg-[#F4EFE4]/10 transition-colors focus:outline-none"
           >
-            <ChevronDown className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <ChevronDown className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </button>
         </div>
 
